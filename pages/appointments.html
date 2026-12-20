@@ -463,10 +463,7 @@ td { overflow-wrap: anywhere; }
         Portal invitations are managed separately.
     </div>
 
-    <!-- STATISTICS -->
-
     <div class="stats-grid">
-
         <div class="stat-card">
             <div class="stat-label">Positions Filled</div>
             <div class="stat-number" id="filledCount">—</div>
@@ -484,10 +481,7 @@ td { overflow-wrap: anywhere; }
             <div class="stat-number" id="historyCount">—</div>
             <div class="stat-description">All appointment records</div>
         </div>
-
     </div>
-
-    <!-- POSITIONS -->
 
     <div class="section-header">
         <h2 class="section-title">Executive Position Overview</h2>
@@ -499,14 +493,11 @@ td { overflow-wrap: anywhere; }
 
     <div class="positions-grid" id="positionsGrid"></div>
 
-    <!-- APPOINTMENT FORM -->
-
     <div class="section-header">
         <h2 class="section-title">Create an Appointment</h2>
     </div>
 
     <div class="form-card">
-
         <h2>New Executive Appointment</h2>
 
         <div class="form-description">
@@ -516,27 +507,16 @@ td { overflow-wrap: anywhere; }
         </div>
 
         <form id="appointmentForm">
-
             <div class="form-group">
                 <label for="fullName">Appointee's Full Name</label>
-                <input
-                    type="text"
-                    id="fullName"
-                    maxlength="100"
-                    placeholder="Enter full name"
-                    required
-                >
+                <input type="text" id="fullName" maxlength="100"
+                    placeholder="Enter full name" required>
             </div>
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    maxlength="254"
-                    placeholder="Enter email address"
-                    required
-                >
+                <input type="email" id="email" maxlength="254"
+                    placeholder="Enter email address" required>
             </div>
 
             <div class="form-group">
@@ -553,21 +533,13 @@ td { overflow-wrap: anywhere; }
 
             <div class="form-group">
                 <label for="notes">Appointment Notes (Optional)</label>
-                <textarea
-                    id="notes"
-                    maxlength="5000"
-                    placeholder="Add relevant appointment notes..."
-                ></textarea>
+                <textarea id="notes" maxlength="5000"
+                    placeholder="Add relevant appointment notes..."></textarea>
             </div>
 
-            <button
-                type="submit"
-                class="submit-button"
-                id="submitButton"
-            >
+            <button type="submit" class="submit-button" id="submitButton">
                 Confirm Appointment
             </button>
-
         </form>
 
         <div id="formMessage" class="message"></div>
@@ -577,30 +549,22 @@ td { overflow-wrap: anywhere; }
             executive portal access. Portal access is handled
             separately through the invitation process.
         </div>
-
     </div>
-
-    <!-- HISTORY -->
 
     <div class="section-header">
         <h2 class="section-title">Appointment History</h2>
     </div>
 
     <div class="history-card">
-
         <div class="form-description">
             Review previous and current executive appointments.
             Cancelled appointments remain here for administrative records.
         </div>
 
         <div class="history-controls">
-
-            <input
-                type="search"
-                id="historySearch"
+            <input type="search" id="historySearch"
                 placeholder="Search names, emails or positions..."
-                aria-label="Search appointment history"
-            >
+                aria-label="Search appointment history">
 
             <select id="historyFilter" aria-label="Filter appointment status">
                 <option value="all">All statuses</option>
@@ -608,7 +572,6 @@ td { overflow-wrap: anywhere; }
                 <option value="cancelled">Cancelled</option>
                 <option value="other">Other statuses</option>
             </select>
-
         </div>
 
         <div id="historyLoading" class="loading">
@@ -625,7 +588,6 @@ td { overflow-wrap: anywhere; }
                         <th>Appointment Date</th>
                     </tr>
                 </thead>
-
                 <tbody id="historyBody"></tbody>
             </table>
         </div>
@@ -633,7 +595,6 @@ td { overflow-wrap: anywhere; }
         <div id="historyEmpty" class="empty-message" hidden>
             No appointment records found.
         </div>
-
     </div>
 
 </main>
@@ -642,10 +603,6 @@ td { overflow-wrap: anywhere; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-/* ==========================================
-   EVORIS SUPABASE CONFIGURATION
-========================================== */
-
 const SUPABASE_URL =
     "https://jcxtsayarudteclosyio.supabase.co";
 
@@ -660,66 +617,40 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-/* ==========================================
-   EXECUTIVE POSITIONS
-========================================== */
-
 const positions = {
     coo: {
         title: "Chief Operating Officer (COO)",
         description: "Internal operations and executive coordination."
     },
-
     stem_research: {
         title: "Director of STEM & Research",
         description: "Scientific initiatives and research development."
     },
-
     communications: {
         title: "Director of Communications & PR",
         description: "Branding, outreach and public communications."
     },
-
     cfo: {
         title: "Chief Financial Officer (CFO)",
         description: "Budgeting and financial accountability."
     },
-
     programs_events: {
         title: "Director of Programs & Events",
         description: "Competitions, events and educational initiatives."
     }
 };
 
-/* ==========================================
-   APPLICATION STATE
-========================================== */
-
 let currentUser = null;
 let allAppointments = [];
 let activeAppointments = [];
 
-/* Invitation results are kept in memory for this page session. */
 const invitationResults = new Map();
 
-const positionsGrid =
-    document.getElementById("positionsGrid");
-
-const positionSelect =
-    document.getElementById("position");
-
-const formMessage =
-    document.getElementById("formMessage");
-
-const submitButton =
-    document.getElementById("submitButton");
-
-const historyBody =
-    document.getElementById("historyBody");
-
-/* ==========================================
-   MESSAGE HANDLING
-========================================== */
+const positionsGrid = document.getElementById("positionsGrid");
+const positionSelect = document.getElementById("position");
+const formMessage = document.getElementById("formMessage");
+const submitButton = document.getElementById("submitButton");
+const historyBody = document.getElementById("historyBody");
 
 function showMessage(message, type) {
     formMessage.textContent = message;
@@ -730,10 +661,6 @@ function clearMessage() {
     formMessage.textContent = "";
     formMessage.className = "message";
 }
-
-/* ==========================================
-   FORMATTING
-========================================== */
 
 function formatDate(dateValue) {
     if (!dateValue) return "Unknown";
@@ -761,16 +688,10 @@ function getStatusClass(status) {
 
 function getStatusLabel(status) {
     if (!status) return "Unknown";
-
     return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-/* ==========================================
-   POSITION CARDS
-========================================== */
-
 function createPositionCard(key, position, appointment = null) {
-
     const card = document.createElement("div");
     card.className = "position-card";
 
@@ -785,17 +706,13 @@ function createPositionCard(key, position, appointment = null) {
     card.appendChild(heading);
 
     if (appointment) {
-
         paragraph.textContent =
             "Current appointee: " + appointment.full_name;
 
         status.classList.add("appointed");
         status.textContent = "Appointed";
-
     } else {
-
         paragraph.textContent = position.description;
-
         status.textContent = "Vacant";
     }
 
@@ -803,7 +720,6 @@ function createPositionCard(key, position, appointment = null) {
     card.appendChild(status);
 
     if (appointment) {
-
         const inviteButton = document.createElement("button");
 
         inviteButton.type = "button";
@@ -827,12 +743,7 @@ function createPositionCard(key, position, appointment = null) {
     return card;
 }
 
-/* ==========================================
-   STATISTICS
-========================================== */
-
 function updateStatistics() {
-
     const filled = activeAppointments.length;
 
     document.getElementById("filledCount").textContent =
@@ -845,14 +756,8 @@ function updateStatistics() {
         allAppointments.length;
 }
 
-/* ==========================================
-   POSITION SELECT MENU
-========================================== */
-
 function updatePositionSelect() {
-
     Array.from(positionSelect.options).forEach(option => {
-
         if (!option.value) return;
 
         const filled = activeAppointments.some(
@@ -864,55 +769,35 @@ function updatePositionSelect() {
         option.textContent =
             positions[option.value].title +
             (filled ? " — Filled" : " — Available");
-
     });
 }
 
-/* ==========================================
-   LOAD POSITION CARDS
-========================================== */
-
 function renderPositions() {
-
     positionsGrid.replaceChildren();
 
     Object.entries(positions).forEach(([key, position]) => {
-
         const appointment = activeAppointments.find(
             item => item.position === key
         );
 
         positionsGrid.appendChild(
-            createPositionCard(
-                key,
-                position,
-                appointment || null
-            )
+            createPositionCard(key, position, appointment || null)
         );
-
     });
 
     updateStatistics();
     updatePositionSelect();
 }
 
-/* ==========================================
-   APPOINTMENT HISTORY
-========================================== */
-
 function renderHistory() {
+    const search = document.getElementById("historySearch")
+        .value.trim().toLowerCase();
 
-    const search =
-        document.getElementById("historySearch")
-            .value.trim().toLowerCase();
-
-    const filter =
-        document.getElementById("historyFilter").value;
+    const filter = document.getElementById("historyFilter").value;
 
     historyBody.replaceChildren();
 
     const filtered = allAppointments.filter(appointment => {
-
         const matchesSearch = [
             appointment.full_name,
             appointment.email,
@@ -938,7 +823,6 @@ function renderHistory() {
         filtered.length !== 0;
 
     filtered.forEach(appointment => {
-
         const row = document.createElement("tr");
 
         const nameCell = document.createElement("td");
@@ -962,17 +846,13 @@ function renderHistory() {
         }
 
         const positionCell = document.createElement("td");
-        positionCell.textContent =
-            getPositionTitle(appointment.position);
+        positionCell.textContent = getPositionTitle(appointment.position);
 
         const statusCell = document.createElement("td");
 
         const badge = document.createElement("span");
-        badge.className =
-            "status " + getStatusClass(appointment.status);
-
-        badge.textContent =
-            getStatusLabel(appointment.status);
+        badge.className = "status " + getStatusClass(appointment.status);
+        badge.textContent = getStatusLabel(appointment.status);
 
         statusCell.appendChild(badge);
 
@@ -985,21 +865,12 @@ function renderHistory() {
         row.appendChild(dateCell);
 
         historyBody.appendChild(row);
-
     });
 }
 
-/* ==========================================
-   LOAD APPOINTMENTS
-========================================== */
-
 async function loadAppointments() {
-
-    const loading =
-        document.getElementById("loadingPositions");
-
-    const historyLoading =
-        document.getElementById("historyLoading");
+    const loading = document.getElementById("loadingPositions");
+    const historyLoading = document.getElementById("historyLoading");
 
     loading.hidden = false;
     historyLoading.hidden = false;
@@ -1018,7 +889,6 @@ async function loadAppointments() {
         .order("created_at", { ascending: false });
 
     if (error) {
-
         console.error("Appointment loading error:", error);
 
         loading.textContent =
@@ -1036,19 +906,11 @@ async function loadAppointments() {
         appointment => appointment.status === "appointed"
     );
 
-    /*
-      Use the newest active appointment for each position
-      if historical duplicate records exist.
-    */
-
     const uniqueActive = [];
-
     const occupiedPositions = new Set();
 
     for (const appointment of activeAppointments) {
-
         if (!positions[appointment.position]) continue;
-
         if (occupiedPositions.has(appointment.position)) continue;
 
         occupiedPositions.add(appointment.position);
@@ -1075,17 +937,11 @@ async function loadAppointments() {
     return true;
 }
 
-/* ==========================================
-   PRESIDENT AUTHORIZATION
-========================================== */
-
 async function verifyPresident() {
-
     const { data, error } =
         await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
-
         window.location.replace("login.html");
         return false;
     }
@@ -1100,7 +956,6 @@ async function verifyPresident() {
             .maybeSingle();
 
     if (accessError) {
-
         console.error("Executive permission error:", accessError);
 
         document.querySelector(".main").textContent =
@@ -1114,7 +969,6 @@ async function verifyPresident() {
         executive.role !== "president" ||
         executive.is_active !== true
     ) {
-
         document.querySelector(".main").textContent =
             "Access denied. This page is restricted to the active Founder & President.";
 
@@ -1126,10 +980,10 @@ async function verifyPresident() {
 
 /* ==========================================
    PORTAL INVITATIONS
+   UPDATED: SHOW FULL SERVER DIAGNOSTICS
 ========================================== */
 
 async function sendInvitation(appointment, button) {
-
     if (!appointment.email) {
         alert("This appointment has no email address.");
         return;
@@ -1146,7 +1000,6 @@ async function sendInvitation(appointment, button) {
     button.textContent = "Sending Invitation...";
 
     try {
-
         const { data: sessionData, error: sessionError } =
             await supabaseClient.auth.getSession();
 
@@ -1160,17 +1013,12 @@ async function sendInvitation(appointment, button) {
             INVITATION_FUNCTION_URL,
             {
                 method: "POST",
-
                 headers: {
                     "Authorization":
-                        "Bearer " +
-                        sessionData.session.access_token,
-
+                        "Bearer " + sessionData.session.access_token,
                     "apikey": SUPABASE_KEY,
-
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     appointmentId: appointment.id,
                     email: appointment.email
@@ -1189,18 +1037,23 @@ async function sendInvitation(appointment, button) {
         }
 
         if (!response.ok || !result.success) {
+            console.error("Invitation server diagnostic:", result);
+
+            const diagnostic = result.diagnostic
+                ? "\n\nDiagnostic:\n" +
+                  JSON.stringify(result.diagnostic, null, 2)
+                : "";
 
             throw new Error(
-                result.error ||
-                "The invitation could not be sent."
+                (result.error ||
+                    "The invitation could not be sent.") +
+                diagnostic
             );
         }
 
         invitationResults.set(appointment.id, true);
 
-        button.textContent =
-            "Invitation Sent (This Session)";
-
+        button.textContent = "Invitation Sent (This Session)";
         button.disabled = true;
 
         alert(
@@ -1209,7 +1062,6 @@ async function sendInvitation(appointment, button) {
         );
 
     } catch (error) {
-
         console.error("Invitation error:", error);
 
         button.disabled = false;
@@ -1227,50 +1079,34 @@ document.getElementById("appointmentForm")
     .addEventListener("submit", async function(event) {
 
     event.preventDefault();
-
     clearMessage();
 
     if (!currentUser) {
-
         showMessage(
             "Your session could not be verified. Please sign in again.",
             "error"
         );
-
         return;
     }
 
     const fullName =
-        document.getElementById("fullName")
-            .value.trim();
+        document.getElementById("fullName").value.trim();
 
     const email =
-        document.getElementById("email")
-            .value.trim().toLowerCase();
+        document.getElementById("email").value.trim().toLowerCase();
 
     const position = positionSelect.value;
 
     const notes =
-        document.getElementById("notes")
-            .value.trim();
+        document.getElementById("notes").value.trim();
 
     if (fullName.length < 2) {
-
-        showMessage(
-            "Please enter a valid full name.",
-            "error"
-        );
-
+        showMessage("Please enter a valid full name.", "error");
         return;
     }
 
     if (!positions[position]) {
-
-        showMessage(
-            "Please select a valid executive position.",
-            "error"
-        );
-
+        showMessage("Please select a valid executive position.", "error");
         return;
     }
 
@@ -1279,12 +1115,10 @@ document.getElementById("appointmentForm")
     );
 
     if (alreadyFilled) {
-
         showMessage(
             "This position is already filled. Refresh the page to check the latest records.",
             "error"
         );
-
         return;
     }
 
@@ -1292,12 +1126,10 @@ document.getElementById("appointmentForm")
     submitButton.textContent = "Saving Appointment...";
 
     try {
-
         const { data: sessionData, error: sessionError } =
             await supabaseClient.auth.getSession();
 
         if (sessionError || !sessionData.session) {
-
             throw new Error(
                 "Your session has expired. Please sign in again."
             );
@@ -1326,22 +1158,17 @@ document.getElementById("appointmentForm")
         await loadAppointments();
 
     } catch (error) {
-
         console.error("Appointment submission error:", error);
 
         showMessage(
-            "The appointment could not be saved: " +
-            error.message,
+            "The appointment could not be saved: " + error.message,
             "error"
         );
 
     } finally {
-
         submitButton.disabled = false;
         submitButton.textContent = "Confirm Appointment";
-
     }
-
 });
 
 /* ==========================================
@@ -1371,7 +1198,6 @@ document.getElementById("refreshButton")
 ========================================== */
 
 async function initializePage() {
-
     const authorized = await verifyPresident();
 
     if (!authorized) return;
