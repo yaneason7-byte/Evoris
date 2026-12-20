@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Management | EVORIS</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f4f6fa;
+            color: #17243a;
+            font-family: Arial, sans-serif;
+        }
+
+        .management-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #101d33;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: #aab8cb;
+            letter-spacing: 1px;
+            margin-bottom: 38px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #8494aa;
+            letter-spacing: 1px;
+            margin: 25px 10px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #243957;
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 0 0 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .back-button {
+            background: #142641;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .section-heading {
+            font-size: 19px;
+            margin: 35px 0 18px;
+        }
+
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 18px;
+        }
+
+        .management-card {
+            display: block;
+            background: white;
+            border: 1px solid #e3e8f0;
+            border-radius: 13px;
+            padding: 24px;
+            min-height: 175px;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.2s ease;
+        }
+
+        .management-card:hover {
+            transform: translateY(-3px);
+            border-color: #9baec9;
+            box-shadow: 0 8px 24px rgba(20, 38, 65, 0.08);
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: #edf2f9;
+            border-radius: 10px;
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .management-card h3 {
+            margin: 0 0 9px;
+            font-size: 17px;
+        }
+
+        .management-card p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .management-card .arrow {
+            display: block;
+            text-align: right;
+            color: #526987;
+            margin-top: 15px;
+        }
+
+        .notice {
+            margin-top: 30px;
+            padding: 20px;
+            background: #eaf0f8;
+            border-left: 4px solid #385b86;
+            border-radius: 8px;
+            color: #344b68;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 760px) {
+            .management-layout { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .main-content { padding: 22px; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="management-layout">
+
+    <aside class="sidebar">
+        <div class="brand">EVORIS</div>
+        <div class="brand-subtitle">SCIENCE & INNOVATION SOCIETY</div>
+
+        <div class="nav-label">PRESIDENT'S OFFICE</div>
+
+        <a href="president.html">Overview</a>
+        <a href="executive-management.html" class="active">Executive Management</a>
+
+        <div class="nav-label">ORGANIZATION</div>
+
+        <a href="executives.html">Executive Directory</a>
+        <a href="programs.html">Programs & Initiatives</a>
+        <a href="competitions.html">Competitions</a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="dashboard.html">Executive Dashboard</a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <div class="breadcrumb">
+                    President's Office / Executive Management
+                </div>
+
+                <h1>Executive Management</h1>
+
+                <div class="subtitle">
+                    Manage EVORIS leadership, appointments, organizational
+                    responsibilities and executive access.
+                </div>
+            </div>
+
+            <a href="president.html" class="back-button">
+                ← President's Office
+            </a>
+        </div>
+
+        <h2 class="section-heading">Leadership & Appointments</h2>
+
+        <div class="management-grid">
+
+            <a href="executives.html" class="management-card">
+                <div class="card-icon">👥</div>
+                <h3>Executive Directory</h3>
+                <p>View the executive team, leadership positions and current appointments.</p>
+                <span class="arrow">Explore →</span>
+            </a>
+
+            <a href="appointments.html" class="management-card">
+    <div class="card-icon">✦</div>
+    <h3>Appointments</h3>
+    <p>Appoint members directly to available executive positions.</p>
+    <span class="arrow">Manage Appointments →</span>
+</a>
+
+            <a href="applications.html" class="management-card">
+    <div class="card-icon">✉</div>
+    <h3>Applications</h3>
+    <p>Review applications and manage candidates for executive positions.</p>
+    <span class="arrow">Manage Applications →</span>
+</a>
+
+            <a href="#" class="management-card">
+                <div class="card-icon">📋</div>
+                <h3>Roles & Responsibilities</h3>
+                <p>Define executive duties, expectations and areas of responsibility.</p>
+                <span class="arrow">Coming next →</span>
+            </a>
+
+        </div>
+
+        <h2 class="section-heading">Organizational Administration</h2>
+
+        <div class="management-grid">
+
+            <a href="#" class="management-card">
+                <div class="card-icon">🔐</div>
+                <h3>Access & Permissions</h3>
+                <p>Manage executive access and permissions for the EVORIS portal.</p>
+                <span class="arrow">Coming next →</span>
+            </a>
+
+            <a href="#" class="management-card">
+                <div class="card-icon">🏛️</div>
+                <h3>Organization Structure</h3>
+                <p>View the organizational hierarchy and reporting relationships.</p>
+                <span class="arrow">Coming next →</span>
+            </a>
+
+        </div>
+
+        <div class="notice">
+            <strong>Administrative Notice</strong><br>
+            Executive appointments and access changes will be restricted
+            to the Founder & President. Recruitment applications will be
+            reviewed before any executive access is granted.
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

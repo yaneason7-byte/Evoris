@@ -1,0 +1,1387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Appointments | EVORIS</title>
+<link rel="stylesheet" href="../style.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fa;
+    color: #17243a;
+    font-family: Arial, sans-serif;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #101d33;
+    color: white;
+    padding: 30px 20px;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand-subtitle {
+    color: #aab8cb;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin: 7px 0 38px;
+}
+
+.nav-label {
+    font-size: 11px;
+    color: #8494aa;
+    letter-spacing: 1px;
+    margin: 25px 10px 12px;
+}
+
+.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #243957;
+    color: white;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+}
+
+.breadcrumb {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+h1 { font-size: 30px; margin: 0 0 10px; }
+
+.subtitle {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.back-button,
+.refresh-button {
+    background: #142641;
+    color: white;
+    text-decoration: none;
+    padding: 12px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.back-button:hover,
+.refresh-button:hover { background: #243957; }
+
+.notice {
+    background: #eaf0f8;
+    border-left: 4px solid #385b86;
+    padding: 17px 20px;
+    border-radius: 8px;
+    color: #344b68;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e3e8f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.stat-description {
+    font-size: 12px;
+    color: #8492a6;
+    margin-top: 6px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 32px 0 17px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin: 0;
+}
+
+.positions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.position-card {
+    background: white;
+    border: 1px solid #e3e8f0;
+    border-radius: 12px;
+    padding: 21px;
+    min-width: 0;
+}
+
+.position-card h3 {
+    font-size: 15px;
+    margin: 0 0 9px;
+}
+
+.position-card p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    background: #edf0f5;
+    color: #64748b;
+}
+
+.status.appointed {
+    background: #e4f4eb;
+    color: #28734b;
+}
+
+.status.cancelled {
+    background: #fcebea;
+    color: #a33a36;
+}
+
+.status.other {
+    background: #fff3db;
+    color: #91651b;
+}
+
+.invite-button {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    background: #142641;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 13px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.invite-button:hover { background: #243957; }
+
+.invite-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.form-card,
+.history-card {
+    background: white;
+    border: 1px solid #e3e8f0;
+    border-radius: 13px;
+    padding: 25px;
+}
+
+.form-card {
+    max-width: 720px;
+}
+
+.form-card h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.form-description {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 23px;
+}
+
+.form-group { margin-bottom: 19px; }
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8e0eb;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+    color: #17243a;
+}
+
+textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #526f96;
+}
+
+.submit-button {
+    background: #142641;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.submit-button:hover { background: #243957; }
+
+.submit-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    margin-top: 17px;
+    padding: 13px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.success {
+    display: block;
+    background: #e4f4eb;
+    color: #28734b;
+}
+
+.message.error {
+    display: block;
+    background: #fcebea;
+    color: #a33a36;
+}
+
+.history-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.history-controls input { flex: 1; }
+
+.history-controls select { max-width: 190px; }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e8edf3;
+    vertical-align: middle;
+}
+
+th {
+    color: #718096;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+td { overflow-wrap: anywhere; }
+
+.history-name {
+    font-weight: bold;
+    color: #17243a;
+}
+
+.history-email {
+    display: block;
+    color: #8492a6;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.history-notes {
+    color: #718096;
+    font-size: 12px;
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.empty-message,
+.loading {
+    color: #718096;
+    font-size: 13px;
+    padding: 17px 0;
+}
+
+.prototype-message {
+    margin-top: 16px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .main { padding: 25px; }
+    .stats-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .main { padding: 22px; }
+    .page-header { flex-direction: column; }
+    .history-controls { flex-direction: column; }
+    .history-controls select { max-width: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="brand">EVORIS</div>
+    <div class="brand-subtitle">SCIENCE & INNOVATION SOCIETY</div>
+
+    <div class="nav-label">PRESIDENT'S OFFICE</div>
+    <a href="president.html">Overview</a>
+    <a href="executive-management.html">Executive Management</a>
+
+    <div class="nav-label">ORGANIZATION</div>
+    <a href="executives.html">Executive Directory</a>
+    <a href="appointments.html" class="active">Appointments</a>
+    <a href="programs.html">Programs & Initiatives</a>
+    <a href="competitions.html">Competitions</a>
+
+    <div class="nav-label">WORKSPACE</div>
+    <a href="dashboard.html">Executive Dashboard</a>
+</aside>
+
+<main class="main">
+
+    <div class="breadcrumb">
+        President's Office / Executive Management / Appointments
+    </div>
+
+    <div class="page-header">
+        <div>
+            <h1>Executive Appointments</h1>
+            <div class="subtitle">
+                Manage leadership appointments, monitor vacancies,
+                and oversee executive recruitment.
+            </div>
+        </div>
+
+        <div>
+            <button class="refresh-button" id="refreshButton">
+                ↻ Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <div class="notice">
+        <strong>Presidential Authority</strong><br>
+        Executive appointments are authorized by the Founder &
+        President. Appointment records are preserved in the database,
+        including historical and cancelled appointments.
+        Portal invitations are managed separately.
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">Positions Filled</div>
+            <div class="stat-number" id="filledCount">—</div>
+            <div class="stat-description">Out of five executive positions</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Vacant Positions</div>
+            <div class="stat-number" id="vacantCount">—</div>
+            <div class="stat-description">Available executive positions</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Historical Records</div>
+            <div class="stat-number" id="historyCount">—</div>
+            <div class="stat-description">All appointment records</div>
+        </div>
+
+    </div>
+
+    <!-- POSITIONS -->
+
+    <div class="section-header">
+        <h2 class="section-title">Executive Position Overview</h2>
+    </div>
+
+    <div id="loadingPositions" class="loading">
+        Loading executive positions...
+    </div>
+
+    <div class="positions-grid" id="positionsGrid"></div>
+
+    <!-- APPOINTMENT FORM -->
+
+    <div class="section-header">
+        <h2 class="section-title">Create an Appointment</h2>
+    </div>
+
+    <div class="form-card">
+
+        <h2>New Executive Appointment</h2>
+
+        <div class="form-description">
+            Formally appoint an individual to an available EVORIS
+            executive position. The appointment will be recorded
+            in the database.
+        </div>
+
+        <form id="appointmentForm">
+
+            <div class="form-group">
+                <label for="fullName">Appointee's Full Name</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    maxlength="100"
+                    placeholder="Enter full name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    maxlength="254"
+                    placeholder="Enter email address"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="position">Executive Position</label>
+                <select id="position" required>
+                    <option value="">Select a position</option>
+                    <option value="coo">Chief Operating Officer (COO)</option>
+                    <option value="stem_research">Director of STEM & Research</option>
+                    <option value="communications">Director of Communications & PR</option>
+                    <option value="cfo">Chief Financial Officer (CFO)</option>
+                    <option value="programs_events">Director of Programs & Events</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Appointment Notes (Optional)</label>
+                <textarea
+                    id="notes"
+                    maxlength="5000"
+                    placeholder="Add relevant appointment notes..."
+                ></textarea>
+            </div>
+
+            <button
+                type="submit"
+                class="submit-button"
+                id="submitButton"
+            >
+                Confirm Appointment
+            </button>
+
+        </form>
+
+        <div id="formMessage" class="message"></div>
+
+        <div class="prototype-message">
+            Saving an appointment does not automatically grant
+            executive portal access. Portal access is handled
+            separately through the invitation process.
+        </div>
+
+    </div>
+
+    <!-- HISTORY -->
+
+    <div class="section-header">
+        <h2 class="section-title">Appointment History</h2>
+    </div>
+
+    <div class="history-card">
+
+        <div class="form-description">
+            Review previous and current executive appointments.
+            Cancelled appointments remain here for administrative records.
+        </div>
+
+        <div class="history-controls">
+
+            <input
+                type="search"
+                id="historySearch"
+                placeholder="Search names, emails or positions..."
+                aria-label="Search appointment history"
+            >
+
+            <select id="historyFilter" aria-label="Filter appointment status">
+                <option value="all">All statuses</option>
+                <option value="appointed">Appointed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="other">Other statuses</option>
+            </select>
+
+        </div>
+
+        <div id="historyLoading" class="loading">
+            Loading appointment history...
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Appointee</th>
+                        <th>Position</th>
+                        <th>Status</th>
+                        <th>Appointment Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+
+        <div id="historyEmpty" class="empty-message" hidden>
+            No appointment records found.
+        </div>
+
+    </div>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ==========================================
+   EVORIS SUPABASE CONFIGURATION
+========================================== */
+
+const SUPABASE_URL =
+    "https://jcxtsayarudteclosyio.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const INVITATION_FUNCTION_URL =
+    "https://jcxtsayarudteclosyio.supabase.co/functions/v1/rapid-endpoint";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* ==========================================
+   EXECUTIVE POSITIONS
+========================================== */
+
+const positions = {
+    coo: {
+        title: "Chief Operating Officer (COO)",
+        description: "Internal operations and executive coordination."
+    },
+
+    stem_research: {
+        title: "Director of STEM & Research",
+        description: "Scientific initiatives and research development."
+    },
+
+    communications: {
+        title: "Director of Communications & PR",
+        description: "Branding, outreach and public communications."
+    },
+
+    cfo: {
+        title: "Chief Financial Officer (CFO)",
+        description: "Budgeting and financial accountability."
+    },
+
+    programs_events: {
+        title: "Director of Programs & Events",
+        description: "Competitions, events and educational initiatives."
+    }
+};
+
+/* ==========================================
+   APPLICATION STATE
+========================================== */
+
+let currentUser = null;
+let allAppointments = [];
+let activeAppointments = [];
+
+/* Invitation results are kept in memory for this page session. */
+const invitationResults = new Map();
+
+const positionsGrid =
+    document.getElementById("positionsGrid");
+
+const positionSelect =
+    document.getElementById("position");
+
+const formMessage =
+    document.getElementById("formMessage");
+
+const submitButton =
+    document.getElementById("submitButton");
+
+const historyBody =
+    document.getElementById("historyBody");
+
+/* ==========================================
+   MESSAGE HANDLING
+========================================== */
+
+function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "message " + type;
+}
+
+function clearMessage() {
+    formMessage.textContent = "";
+    formMessage.className = "message";
+}
+
+/* ==========================================
+   FORMATTING
+========================================== */
+
+function formatDate(dateValue) {
+    if (!dateValue) return "Unknown";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "Unknown";
+
+    return date.toLocaleDateString("en-CA", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+    });
+}
+
+function getPositionTitle(key) {
+    return positions[key]?.title || key || "Unknown position";
+}
+
+function getStatusClass(status) {
+    if (status === "appointed") return "appointed";
+    if (status === "cancelled") return "cancelled";
+    return "other";
+}
+
+function getStatusLabel(status) {
+    if (!status) return "Unknown";
+
+    return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+/* ==========================================
+   POSITION CARDS
+========================================== */
+
+function createPositionCard(key, position, appointment = null) {
+
+    const card = document.createElement("div");
+    card.className = "position-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = position.title;
+
+    const paragraph = document.createElement("p");
+
+    const status = document.createElement("span");
+    status.className = "status";
+
+    card.appendChild(heading);
+
+    if (appointment) {
+
+        paragraph.textContent =
+            "Current appointee: " + appointment.full_name;
+
+        status.classList.add("appointed");
+        status.textContent = "Appointed";
+
+    } else {
+
+        paragraph.textContent = position.description;
+
+        status.textContent = "Vacant";
+    }
+
+    card.appendChild(paragraph);
+    card.appendChild(status);
+
+    if (appointment) {
+
+        const inviteButton = document.createElement("button");
+
+        inviteButton.type = "button";
+        inviteButton.className = "invite-button";
+
+        inviteButton.textContent = invitationResults.has(appointment.id)
+            ? "Invitation Sent (This Session)"
+            : "Send Portal Invitation";
+
+        if (invitationResults.has(appointment.id)) {
+            inviteButton.disabled = true;
+        }
+
+        inviteButton.addEventListener("click", () => {
+            sendInvitation(appointment, inviteButton);
+        });
+
+        card.appendChild(inviteButton);
+    }
+
+    return card;
+}
+
+/* ==========================================
+   STATISTICS
+========================================== */
+
+function updateStatistics() {
+
+    const filled = activeAppointments.length;
+
+    document.getElementById("filledCount").textContent =
+        filled + " / 5";
+
+    document.getElementById("vacantCount").textContent =
+        Math.max(0, 5 - filled);
+
+    document.getElementById("historyCount").textContent =
+        allAppointments.length;
+}
+
+/* ==========================================
+   POSITION SELECT MENU
+========================================== */
+
+function updatePositionSelect() {
+
+    Array.from(positionSelect.options).forEach(option => {
+
+        if (!option.value) return;
+
+        const filled = activeAppointments.some(
+            appointment => appointment.position === option.value
+        );
+
+        option.disabled = filled;
+
+        option.textContent =
+            positions[option.value].title +
+            (filled ? " — Filled" : " — Available");
+
+    });
+}
+
+/* ==========================================
+   LOAD POSITION CARDS
+========================================== */
+
+function renderPositions() {
+
+    positionsGrid.replaceChildren();
+
+    Object.entries(positions).forEach(([key, position]) => {
+
+        const appointment = activeAppointments.find(
+            item => item.position === key
+        );
+
+        positionsGrid.appendChild(
+            createPositionCard(
+                key,
+                position,
+                appointment || null
+            )
+        );
+
+    });
+
+    updateStatistics();
+    updatePositionSelect();
+}
+
+/* ==========================================
+   APPOINTMENT HISTORY
+========================================== */
+
+function renderHistory() {
+
+    const search =
+        document.getElementById("historySearch")
+            .value.trim().toLowerCase();
+
+    const filter =
+        document.getElementById("historyFilter").value;
+
+    historyBody.replaceChildren();
+
+    const filtered = allAppointments.filter(appointment => {
+
+        const matchesSearch = [
+            appointment.full_name,
+            appointment.email,
+            getPositionTitle(appointment.position)
+        ].some(value =>
+            String(value || "").toLowerCase().includes(search)
+        );
+
+        let matchesStatus = true;
+
+        if (filter === "other") {
+            matchesStatus =
+                appointment.status !== "appointed" &&
+                appointment.status !== "cancelled";
+        } else if (filter !== "all") {
+            matchesStatus = appointment.status === filter;
+        }
+
+        return matchesSearch && matchesStatus;
+    });
+
+    document.getElementById("historyEmpty").hidden =
+        filtered.length !== 0;
+
+    filtered.forEach(appointment => {
+
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+
+        const name = document.createElement("div");
+        name.className = "history-name";
+        name.textContent = appointment.full_name || "Unknown";
+
+        const email = document.createElement("span");
+        email.className = "history-email";
+        email.textContent = appointment.email || "";
+
+        nameCell.appendChild(name);
+        nameCell.appendChild(email);
+
+        if (appointment.notes) {
+            const notes = document.createElement("div");
+            notes.className = "history-notes";
+            notes.textContent = appointment.notes;
+            nameCell.appendChild(notes);
+        }
+
+        const positionCell = document.createElement("td");
+        positionCell.textContent =
+            getPositionTitle(appointment.position);
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+        badge.className =
+            "status " + getStatusClass(appointment.status);
+
+        badge.textContent =
+            getStatusLabel(appointment.status);
+
+        statusCell.appendChild(badge);
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = formatDate(appointment.created_at);
+
+        row.appendChild(nameCell);
+        row.appendChild(positionCell);
+        row.appendChild(statusCell);
+        row.appendChild(dateCell);
+
+        historyBody.appendChild(row);
+
+    });
+}
+
+/* ==========================================
+   LOAD APPOINTMENTS
+========================================== */
+
+async function loadAppointments() {
+
+    const loading =
+        document.getElementById("loadingPositions");
+
+    const historyLoading =
+        document.getElementById("historyLoading");
+
+    loading.hidden = false;
+    historyLoading.hidden = false;
+
+    loading.textContent = "Loading executive positions...";
+    historyLoading.textContent = "Loading appointment history...";
+
+    positionsGrid.replaceChildren();
+    historyBody.replaceChildren();
+
+    const { data, error } = await supabaseClient
+        .from("executive_appointments")
+        .select(
+            "id, full_name, email, position, notes, status, appointed_by, created_at"
+        )
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        console.error("Appointment loading error:", error);
+
+        loading.textContent =
+            "Unable to load executive positions. Please refresh.";
+
+        historyLoading.textContent =
+            "Unable to load appointment history.";
+
+        return false;
+    }
+
+    allAppointments = data || [];
+
+    activeAppointments = allAppointments.filter(
+        appointment => appointment.status === "appointed"
+    );
+
+    /*
+      Use the newest active appointment for each position
+      if historical duplicate records exist.
+    */
+
+    const uniqueActive = [];
+
+    const occupiedPositions = new Set();
+
+    for (const appointment of activeAppointments) {
+
+        if (!positions[appointment.position]) continue;
+
+        if (occupiedPositions.has(appointment.position)) continue;
+
+        occupiedPositions.add(appointment.position);
+        uniqueActive.push(appointment);
+    }
+
+    if (uniqueActive.length !== activeAppointments.length) {
+        console.warn(
+            "Multiple active records exist for one or more positions. Database review is recommended."
+        );
+    }
+
+    activeAppointments = uniqueActive;
+
+    loading.hidden = true;
+    historyLoading.hidden = true;
+
+    loading.textContent =
+        activeAppointments.length + " of 5 positions filled.";
+
+    renderPositions();
+    renderHistory();
+
+    return true;
+}
+
+/* ==========================================
+   PRESIDENT AUTHORIZATION
+========================================== */
+
+async function verifyPresident() {
+
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+
+        window.location.replace("login.html");
+        return false;
+    }
+
+    currentUser = data.session.user;
+
+    const { data: executive, error: accessError } =
+        await supabaseClient
+            .from("executive_access")
+            .select("role, is_active")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+    if (accessError) {
+
+        console.error("Executive permission error:", accessError);
+
+        document.querySelector(".main").textContent =
+            "Unable to verify executive permissions. Please try again.";
+
+        return false;
+    }
+
+    if (
+        !executive ||
+        executive.role !== "president" ||
+        executive.is_active !== true
+    ) {
+
+        document.querySelector(".main").textContent =
+            "Access denied. This page is restricted to the active Founder & President.";
+
+        return false;
+    }
+
+    return true;
+}
+
+/* ==========================================
+   PORTAL INVITATIONS
+========================================== */
+
+async function sendInvitation(appointment, button) {
+
+    if (!appointment.email) {
+        alert("This appointment has no email address.");
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Send an EVORIS executive portal invitation to " +
+        appointment.email + "?\n\nAn actual email may be sent."
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Sending Invitation...";
+
+    try {
+
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const response = await fetch(
+            INVITATION_FUNCTION_URL,
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization":
+                        "Bearer " +
+                        sessionData.session.access_token,
+
+                    "apikey": SUPABASE_KEY,
+
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    appointmentId: appointment.id,
+                    email: appointment.email
+                })
+            }
+        );
+
+        let result;
+
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error(
+                "The invitation server returned an unreadable response."
+            );
+        }
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error ||
+                "The invitation could not be sent."
+            );
+        }
+
+        invitationResults.set(appointment.id, true);
+
+        button.textContent =
+            "Invitation Sent (This Session)";
+
+        button.disabled = true;
+
+        alert(
+            result.message ||
+            "The invitation request was successful."
+        );
+
+    } catch (error) {
+
+        console.error("Invitation error:", error);
+
+        button.disabled = false;
+        button.textContent = "Retry Invitation";
+
+        alert("Invitation failed: " + error.message);
+    }
+}
+
+/* ==========================================
+   CREATE APPOINTMENT
+========================================== */
+
+document.getElementById("appointmentForm")
+    .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    clearMessage();
+
+    if (!currentUser) {
+
+        showMessage(
+            "Your session could not be verified. Please sign in again.",
+            "error"
+        );
+
+        return;
+    }
+
+    const fullName =
+        document.getElementById("fullName")
+            .value.trim();
+
+    const email =
+        document.getElementById("email")
+            .value.trim().toLowerCase();
+
+    const position = positionSelect.value;
+
+    const notes =
+        document.getElementById("notes")
+            .value.trim();
+
+    if (fullName.length < 2) {
+
+        showMessage(
+            "Please enter a valid full name.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!positions[position]) {
+
+        showMessage(
+            "Please select a valid executive position.",
+            "error"
+        );
+
+        return;
+    }
+
+    const alreadyFilled = activeAppointments.some(
+        appointment => appointment.position === position
+    );
+
+    if (alreadyFilled) {
+
+        showMessage(
+            "This position is already filled. Refresh the page to check the latest records.",
+            "error"
+        );
+
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving Appointment...";
+
+    try {
+
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const { error } = await supabaseClient
+            .from("executive_appointments")
+            .insert({
+                full_name: fullName,
+                email: email,
+                position: position,
+                notes: notes || null,
+                status: "appointed",
+                appointed_by: sessionData.session.user.id
+            });
+
+        if (error) throw error;
+
+        showMessage(
+            "Appointment successfully saved! The appointment record has been created.",
+            "success"
+        );
+
+        document.getElementById("appointmentForm").reset();
+
+        await loadAppointments();
+
+    } catch (error) {
+
+        console.error("Appointment submission error:", error);
+
+        showMessage(
+            "The appointment could not be saved: " +
+            error.message,
+            "error"
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Confirm Appointment";
+
+    }
+
+});
+
+/* ==========================================
+   SEARCH AND FILTER EVENTS
+========================================== */
+
+document.getElementById("historySearch")
+    .addEventListener("input", renderHistory);
+
+document.getElementById("historyFilter")
+    .addEventListener("change", renderHistory);
+
+document.getElementById("refreshButton")
+    .addEventListener("click", async function() {
+
+        this.disabled = true;
+        this.textContent = "Refreshing...";
+
+        await loadAppointments();
+
+        this.disabled = false;
+        this.textContent = "↻ Refresh Data";
+    });
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
+async function initializePage() {
+
+    const authorized = await verifyPresident();
+
+    if (!authorized) return;
+
+    await loadAppointments();
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

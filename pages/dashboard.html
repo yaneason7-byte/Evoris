@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVORIS | Executive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101d32;--gold:#cba568;--bg:#f3f5f9;--text:#19283d;--muted:#78869a;--border:#e8ecf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+.layout{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--navy);color:white;padding:27px 18px;display:flex;flex-direction:column;z-index:5}
+.brand{font:28px Georgia,serif;letter-spacing:5px;color:var(--gold);padding:0 12px}
+.brand-sub{font-size:9px;letter-spacing:2px;color:#aab6c8;padding:8px 12px 30px}
+.nav-label{font-size:10px;letter-spacing:2px;color:#8291a7;padding:17px 12px 9px}
+.nav-link{display:block;padding:12px;border-radius:8px;color:#c4cede;font-size:13px;margin:2px 0;text-decoration:none}
+.nav-link:hover,.nav-link.active{background:#ffffff14;color:white}
+.nav-link.active{border-left:3px solid var(--gold)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff25;padding-top:17px;font-size:12px;overflow-wrap:anywhere}
+.sidebar-bottom span{display:block;color:#9aa9bb;font-size:11px;margin-top:5px}
+.main{margin-left:250px;padding:32px 38px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.role{background:#f6eddf;color:#936b31;padding:9px 13px;border-radius:20px;font-size:10px;font-weight:bold}
+button{cursor:pointer;border:1px solid var(--border);background:white;padding:10px 14px;border-radius:8px}
+.hero{background:linear-gradient(115deg,#142641,#203a5c);color:white;padding:35px;border-radius:16px;margin-bottom:25px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:bold}
+.hero h1{font:40px Georgia,serif;margin:15px 0 8px}
+.hero p{font-size:13px;line-height:1.7;color:#c5d0df}
+.hero-meta{display:flex;gap:20px;flex-wrap:wrap;font-size:11px;color:#d1d9e4;margin-top:22px}
+.hero-meta strong{color:var(--gold)}
+.heading{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}
+.heading h2{font-size:16px;margin:0}
+.heading a{font-size:11px;color:#9a7138;text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat,.panel,.quick{background:white;border:1px solid var(--border);border-radius:12px;padding:19px}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-number{font:32px Georgia,serif;margin-top:13px;color:var(--navy)}
+.stat-note{font-size:10px;color:var(--muted);margin-top:4px}
+.columns{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.panel h3{font-size:14px;margin:0 0 6px}
+.panel-sub{font-size:11px;color:var(--muted);margin-bottom:15px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--border)}
+.item-name{font-size:12px;font-weight:bold;overflow-wrap:anywhere}
+.item-detail{font-size:10px;color:var(--muted);margin-top:5px}
+.status{font-size:9px;background:#f0f2f5;color:#68778b;padding:6px 9px;border-radius:20px;white-space:nowrap}
+.done{background:#e7f5ed;color:#23845b}
+.pending{background:#fff4df;color:#a4752e}
+.empty{padding:20px 4px;color:var(--muted);font-size:12px;line-height:1.7}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.quick{display:block;text-decoration:none;color:var(--text);transition:.2s}
+.quick:hover{transform:translateY(-3px);border-color:var(--gold)}
+.quick-icon{font-size:20px;color:#a77b3b}
+.quick h3{font-size:12px;margin:12px 0 5px}
+.quick p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}
+.notice{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;font-size:12px;line-height:1.7}
+.warning{font-size:11px;color:#b34b4b;margin-top:15px;overflow-wrap:anywhere}
+.footer{text-align:center;font-size:10px;color:#9aa5b4;margin-top:35px}
+#loading{padding:45px;text-align:center;color:var(--muted)}
+.mobile-menu{display:none}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%);transition:.2s;width:245px}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:20px 15px 40px}
+.mobile-menu{display:block}
+.columns{grid-template-columns:1fr}
+.quick-grid{grid-template-columns:repeat(2,1fr)}
+.hero{padding:25px}
+.hero h1{font-size:32px}
+}
+@media(max-width:420px){.stats{gap:8px}.stat{padding:13px}.quick-grid{gap:8px}}
+/* EVORIS readability upgrade */
+body { font-size: 15px; }
+.nav-link { font-size: 15px; padding: 14px 12px; }
+.nav-label { font-size: 11px; }
+.breadcrumb { font-size: 14px; }
+.hero p { font-size: 15px; }
+.hero-meta { font-size: 13px; }
+.heading h2 { font-size: 19px; }
+.heading a { font-size: 13px; }
+.stat-label { font-size: 13px; }
+.stat-number { font-size: 38px; }
+.stat-note { font-size: 12px; }
+.panel h3 { font-size: 17px; }
+.panel-sub { font-size: 13px; }
+.item-name { font-size: 14px; }
+.item-detail { font-size: 12px; }
+.status { font-size: 11px; }
+.quick h3 { font-size: 15px; }
+.quick p { font-size: 13px; }
+.notice { font-size: 14px; }
+.footer { font-size: 11px; }
+.sidebar-bottom { font-size: 14px; }
+.sidebar-bottom span { font-size: 12px; }</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+    <div class="brand">EVORIS</div>
+    <div class="brand-sub">STEM & INNOVATION SOCIETY</div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link active" href="dashboard.html">⌂ &nbsp; Overview</a>
+    <a class="nav-link" href="tasks.html">✓ &nbsp; My Tasks</a>
+    <a class="nav-link" href="meetings.html">▦ &nbsp; Meetings & Minutes</a>
+    <a class="nav-link" href="executives.html">♙ &nbsp; Executive Directory</a>
+    <a class="nav-link" href="profile.html">◎ &nbsp; My Profile</a>
+
+    <div class="nav-label">ORGANIZATION</div>
+    <a class="nav-link" href="programs.html">◇ &nbsp; Programs</a>
+    <a class="nav-link" href="competitions.html">✧ &nbsp; Competitions</a>
+
+    <div id="adminLinks" style="display:none">
+        <div class="nav-label">PRESIDENT'S OFFICE</div>
+        <a class="nav-link" href="executive-management.html">♜ &nbsp; Executive Management</a>
+        <a class="nav-link" href="appointments.html">＋ &nbsp; Appointments</a>
+        <a class="nav-link" href="applications.html">▤ &nbsp; Applications</a>
+        <a class="nav-link" href="access.html">♢ &nbsp; Access & Permissions</a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div id="sidebarName">Loading account...</div>
+        <span id="sidebarEmail"></span>
+        <a class="nav-link" href="#" id="signOut">↪ &nbsp; Sign out</a>
+    </div>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+            <button class="mobile-menu" id="menuButton">☰</button>
+            <div class="breadcrumb">EVORIS / Executive Workspace / Overview</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+            <span class="role" id="roleBadge">EXECUTIVE</span>
+            <button id="refreshButton">↻ Refresh</button>
+        </div>
+    </div>
+
+    <div id="loading">Authenticating and preparing your executive workspace...</div>
+
+    <div id="dashboardContent" style="display:none">
+        <section class="hero">
+            <div class="eyebrow">EXECUTIVE WORKSPACE</div>
+            <h1>Welcome back, <span id="firstName">Executive</span>.</h1>
+            <p id="welcomeText">Your EVORIS workspace is ready.</p>
+            <div class="hero-meta">
+                <span>OFFICE <strong id="heroRole">Executive</strong></span>
+                <span>STATUS <strong>Active</strong></span>
+                <span>DATE <strong id="todayDate"></strong></span>
+            </div>
+        </section>
+
+        <div class="heading"><h2>Your Overview</h2><a href="tasks.html">VIEW TASKS →</a></div>
+        <section class="stats">
+            <div class="stat"><div class="stat-label">My Tasks</div><div class="stat-number" id="taskCount">—</div><div class="stat-note">Tasks assigned to you</div></div>
+            <div class="stat"><div class="stat-label">Completed</div><div class="stat-number" id="completedCount">—</div><div class="stat-note">Completed tasks</div></div>
+            <div class="stat"><div class="stat-label">Upcoming Meetings</div><div class="stat-number" id="meetingCount">—</div><div class="stat-note">Meetings on record</div></div>
+            <div class="stat"><div class="stat-label">Executive Status</div><div class="stat-number" style="font-size:23px">Active</div><div class="stat-note">Account verified</div></div>
+        </section>
+
+        <div class="heading"><h2>Executive Activity</h2><a href="meetings.html">OPEN MEETINGS →</a></div>
+        <section class="columns">
+            <div class="panel">
+                <h3>My Tasks</h3><div class="panel-sub">Your current responsibilities.</div>
+                <div id="taskList"><div class="empty">Loading tasks...</div></div>
+            </div>
+            <div class="panel">
+                <h3>Upcoming Meetings</h3><div class="panel-sub">Stay informed about executive meetings.</div>
+                <div id="meetingList"><div class="empty">Loading meetings...</div></div>
+            </div>
+        </section>
+
+        <div class="heading"><h2>Quick Access</h2></div>
+        <section class="quick-grid">
+            <a class="quick" href="tasks.html"><div class="quick-icon">✓</div><h3>Task Management</h3><p>Assignments, progress and responsibilities.</p></a>
+            <a class="quick" href="meetings.html"><div class="quick-icon">▦</div><h3>Meetings & Minutes</h3><p>Agendas, attendance and minutes.</p></a>
+            <a class="quick" href="executives.html"><div class="quick-icon">♙</div><h3>Executive Directory</h3><p>Meet the EVORIS leadership team.</p></a>
+            <a class="quick" href="profile.html"><div class="quick-icon">◎</div><h3>My Profile</h3><p>Manage your executive profile.</p></a>
+            <a class="quick" href="programs.html"><div class="quick-icon">◇</div><h3>Programs</h3><p>Explore organizational initiatives.</p></a>
+            <a class="quick" href="competitions.html"><div class="quick-icon">✧</div><h3>Competitions</h3><p>Discover competitions and opportunities.</p></a>
+        </section>
+
+        <div class="heading"><h2>Organization Notice</h2></div>
+        <div class="notice"><strong>Welcome to your EVORIS Executive Workspace.</strong><br>Use this portal to coordinate responsibilities, participate in meetings, contribute to organizational initiatives and stay connected with the executive team.</div>
+        <div class="warning" id="warnings"></div>
+        <div class="footer">EVORIS STEM & INNOVATION SOCIETY · EXECUTIVE PORTAL</div>
+    </div>
+</main>
+
+<script>
+const SUPABASE_URL="https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY="sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const roleNames={
+ president:"President",
+ coo:"Chief Operating Officer",
+ stem_research:"Director of STEM & Research",
+ communications:"Director of Communications",
+ cfo:"Chief Financial Officer",
+ programs_events:"Director of Programs & Events"
+};
+
+const $=id=>document.getElementById(id);
+function setText(id,value){const el=$(id);if(el)el.textContent=value;}
+function setHTML(id,value){const el=$(id);if(el)el.innerHTML=value;}
+function show(id,display){const el=$(id);if(el)el.style.display=display;}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getValue(row,keys){for(const k of keys){if(row&&row[k]!==null&&row[k]!==undefined&&row[k]!=="")return row[k];}return null;}
+function formatDate(value){
+ if(!value)return "Date not set";
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function statusClass(value){
+ const s=String(value||"").toLowerCase();
+ if(["completed","complete","done"].includes(s))return "done";
+ if(["pending","in progress","in_progress","todo"].includes(s))return "pending";
+ return "";
+}
+function niceStatus(value){return String(value||"Pending").replace(/[_-]/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+
+let user=null;
+let role=null;
+
+async function loadTasks(){
+ const {data,error}=await db.from("executive_tasks").select("*").limit(100);
+ if(error)throw error;
+ let rows=data||[];
+ if(role!=="president")rows=rows.filter(r=>r.assigned_to===user.id);
+
+ const completed=rows.filter(r=>["completed","complete","done"].includes(String(getValue(r,["status","task_status"])||"").toLowerCase()));
+ setText("taskCount",rows.length);
+ setText("completedCount",completed.length);
+
+ rows.sort((a,b)=>new Date(getValue(a,["due_date","deadline"])||"9999-12-31")-new Date(getValue(b,["due_date","deadline"])||"9999-12-31"));
+
+ if(!rows.length){setHTML("taskList",'<div class="empty">No tasks assigned yet. Your tasks will appear here when assigned.</div>');return;}
+
+ setHTML("taskList",rows.slice(0,5).map(r=>{
+  const title=getValue(r,["title","task_title","name","description"])||"Untitled task";
+  const status=getValue(r,["status","task_status"])||"Pending";
+  const due=getValue(r,["due_date","deadline"]);
+  return `<div class="item"><div><div class="item-name">${escapeHTML(title)}</div><div class="item-detail">${due?"Due "+formatDate(due):"No due date set"}</div></div><span class="status ${statusClass(status)}">${escapeHTML(niceStatus(status))}</span></div>`;
+ }).join(""));
+}
+
+async function loadMeetings(){
+ const {data,error}=await db.from("meetings").select("*").limit(100);
+ if(error)throw error;
+ const now=new Date();
+ const rows=(data||[]).filter(r=>{
+  const date=getValue(r,["meeting_date","start_time","scheduled_at","date","starts_at"]);
+  return !date||new Date(date)>=now;
+ }).sort((a,b)=>new Date(getValue(a,["meeting_date","start_time","scheduled_at","date","starts_at"])||"9999-12-31")-new Date(getValue(b,["meeting_date","start_time","scheduled_at","date","starts_at"])||"9999-12-31"));
+
+ setText("meetingCount",rows.length);
+ if(!rows.length){setHTML("meetingList",'<div class="empty">No upcoming meetings listed. New meetings will appear here.</div>');return;}
+
+ setHTML("meetingList",rows.slice(0,5).map(r=>{
+  const title=getValue(r,["title","meeting_title","name"])||"Executive meeting";
+  const date=getValue(r,["meeting_date","start_time","scheduled_at","date","starts_at"]);
+  const status=getValue(r,["status"])||"Scheduled";
+  return `<div class="item"><div><div class="item-name">${escapeHTML(title)}</div><div class="item-detail">${formatDate(date)}</div></div><span class="status">${escapeHTML(niceStatus(status))}</span></div>`;
+ }).join(""));
+}
+
+async function initialize(){
+ show("dashboardContent","none");
+ setText("loading","Authenticating and preparing your executive workspace...");
+ setText("warnings","");
+
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){location.href="login.html";return;}
+  user=session.user;
+
+  const {data:access,error:accessError}=await db.from("executive_access")
+   .select("role,is_active").eq("user_id",user.id).maybeSingle();
+
+  if(accessError)throw accessError;
+  if(!access||access.is_active!==true){location.href="login.html";return;}
+
+  role=access.role;
+  const roleName=roleNames[role]||"EVORIS Executive";
+
+  const {data:profile,error:profileError}=await db.from("executive_profiles")
+   .select("*").eq("user_id",user.id).maybeSingle();
+
+  if(profileError)console.warn("Profile lookup:",profileError.message);
+
+  const name=getValue(profile,["full_name","name","display_name"])||
+   user.user_metadata?.full_name||user.email||"Executive";
+
+  setText("firstName",name.trim().split(/\s+/)[0]);
+  setText("sidebarName",name);
+  setText("sidebarEmail",user.email||"");
+  setText("roleBadge",roleName.toUpperCase());
+  setText("heroRole",roleName);
+  setText("todayDate",new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}));
+
+  if(role==="president"){
+   show("adminLinks","block");
+   setText("welcomeText","Your President's Office is ready. Review organizational activity and coordinate the EVORIS executive team.");
+  }else{
+   setText("welcomeText","Your executive workspace is ready. Review your responsibilities, stay connected and contribute to EVORIS initiatives.");
+  }
+
+  show("loading","none");
+  show("dashboardContent","block");
+
+  const warnings=[];
+  try{await loadTasks();}catch(e){
+   setText("taskCount","—");setText("completedCount","—");
+   setHTML("taskList",'<div class="empty">Tasks could not be loaded. Open Task Management to check.</div>');
+   warnings.push("Tasks: "+e.message);
+  }
+  try{await loadMeetings();}catch(e){
+   setText("meetingCount","—");
+   setHTML("meetingList",'<div class="empty">Meetings could not be loaded. Open Meetings & Minutes to check.</div>');
+   warnings.push("Meetings: "+e.message);
+  }
+  setText("warnings",warnings.join(" | "));
+
+ }catch(error){
+  setText("loading","Unable to load your executive workspace: "+(error.message||"Unknown error"));
+ }
+}
+
+if($("signOut"))$("signOut").addEventListener("click",async e=>{
+ e.preventDefault();
+ await db.auth.signOut();
+ location.href="login.html";
+});
+if($("refreshButton"))$("refreshButton").addEventListener("click",initialize);
+if($("menuButton"))$("menuButton").addEventListener("click",()=>{
+ const sidebar=$("sidebar");
+ if(sidebar)sidebar.classList.toggle("open");
+});
+
+initialize();
+</script>
+</body>
+</html>

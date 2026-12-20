@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applications | EVORIS</title>
+<link rel="stylesheet" href="../style.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fa;
+    color: #17243a;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.header { margin-bottom: 28px; }
+.header h1 { margin-bottom: 8px; font-size: 30px; }
+.header p { color: #667085; }
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin: 15px 0 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8deea;
+    border-radius: 8px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    background: #173b70;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+button:hover { background: #24528f; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+.message {
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+.application {
+    border: 1px solid #e1e6ef;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 14px;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #edf2fa;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.review-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.review-controls select { max-width: 220px; }
+
+.hidden { display: none; }
+
+@media (max-width: 600px) {
+    main { margin: 15px auto; padding: 14px; }
+    .card { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<div class="header">
+    <h1>Executive Applications</h1>
+    <p>Apply to become part of the EVORIS leadership team.</p>
+</div>
+
+<section class="card">
+    <h2>Submit an Application</h2>
+    <p>Complete the form below to express your interest in joining EVORIS.</p>
+
+    <form id="applicationForm">
+
+        <label for="fullName">Full Name</label>
+        <input id="fullName" type="text" maxlength="100" required>
+
+        <label for="email">Email Address</label>
+        <input id="email" type="email" maxlength="254" required>
+
+        <label for="phone">Phone Number</label>
+        <input id="phone" type="tel" maxlength="30">
+
+        <label for="interest">Position Interested In</label>
+        <select id="interest" required>
+            <option value="">Select a position</option>
+            <option value="Chief Operating Officer">Chief Operating Officer</option>
+            <option value="STEM Research Director">STEM Research Director</option>
+            <option value="Communications Director">Communications Director</option>
+            <option value="Chief Financial Officer">Chief Financial Officer</option>
+            <option value="Programs & Events Director">Programs & Events Director</option>
+        </select>
+
+        <label for="experience">Experience and Qualifications</label>
+        <textarea id="experience" maxlength="5000" required></textarea>
+
+        <label for="motivation">Why do you want to join EVORIS?</label>
+        <textarea id="motivation" maxlength="5000" required></textarea>
+
+        <button id="submitButton" type="submit">
+            Submit Application
+        </button>
+
+        <div id="formMessage" class="message"></div>
+    </form>
+</section>
+
+<section id="reviewSection" class="card hidden">
+    <h2>Application Management</h2>
+    <p>Review applications and update their status.</p>
+    <div id="applicationList">Loading applications...</div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("applicationForm");
+const message = document.getElementById("formMessage");
+const submitButton = document.getElementById("submitButton");
+
+// SUBMIT APPLICATION
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+    message.textContent = "";
+
+    const application = {
+        full_name: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        interest: document.getElementById("interest").value,
+        experience: document.getElementById("experience").value.trim(),
+        motivation: document.getElementById("motivation").value.trim(),
+        status: "Pending"
+    };
+
+    const { error } = await db
+        .from("applications")
+        .insert([application]);
+
+    if (error) {
+        message.textContent = "Submission failed: " + error.message;
+        message.style.color = "#c0392b";
+    } else {
+        message.textContent = "Application submitted successfully!";
+        message.style.color = "#16803c";
+        form.reset();
+    }
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit Application";
+});
+
+// CHECK PRESIDENT ACCESS
+async function initializeReview() {
+    const { data: { user }, error: authError } =
+        await db.auth.getUser();
+
+    if (authError || !user) return;
+
+    const { data: access, error } = await db
+        .from("executive_access")
+        .select("role, is_active")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+    if (error || !access || access.role !== "president") return;
+
+    document.getElementById("reviewSection")
+        .classList.remove("hidden");
+
+    loadApplications();
+}
+
+// LOAD APPLICATIONS
+async function loadApplications() {
+    const list = document.getElementById("applicationList");
+    list.textContent = "Loading applications...";
+
+    const { data, error } = await db
+        .from("applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.textContent = "Could not load applications: " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        list.textContent = "No applications have been submitted yet.";
+        return;
+    }
+
+    list.replaceChildren();
+
+    data.forEach(app => {
+        const card = document.createElement("div");
+        card.className = "application";
+
+        const heading = document.createElement("h3");
+        heading.textContent = app.full_name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Email: " + app.email +
+            " | Phone: " + (app.phone || "Not provided") +
+            " | Position: " + app.interest;
+
+        const experience = document.createElement("p");
+        experience.textContent = "Experience: " + app.experience;
+
+        const motivation = document.createElement("p");
+        motivation.textContent = "Motivation: " + app.motivation;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = "Status: " + app.status;
+
+        const controls = document.createElement("div");
+        controls.className = "review-controls";
+
+        const select = document.createElement("select");
+
+        ["Pending", "Under Review", "Accepted", "Rejected"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            option.selected = app.status === value;
+            select.appendChild(option);
+        });
+
+        const updateButton = document.createElement("button");
+        updateButton.textContent = "Update Status";
+
+        updateButton.addEventListener("click", async () => {
+            updateButton.disabled = true;
+            updateButton.textContent = "Updating...";
+
+            const { error } = await db
+                .from("applications")
+                .update({
+                    status: select.value
+                })
+                .eq("id", app.id);
+
+            updateButton.disabled = false;
+            updateButton.textContent = "Update Status";
+
+            if (error) {
+                alert("Could not update: " + error.message);
+            } else {
+                loadApplications();
+            }
+        });
+
+        controls.append(select, updateButton);
+
+        card.append(
+            heading,
+            details,
+            experience,
+            motivation,
+            status,
+            controls
+        );
+
+        list.appendChild(card);
+    });
+}
+
+initializeReview();
+</script>
+
+</body>
+</html>

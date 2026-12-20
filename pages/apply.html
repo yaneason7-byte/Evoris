@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Application | EVORIS</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .application-container {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .application-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .application-header h1 {
+            color: #102b4e;
+            font-size: 34px;
+        }
+
+        .application-header p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .application-form {
+            background: white;
+            padding: 35px;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(16,43,78,.06);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #102b4e;
+            font-size: 21px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #263b53;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8dee8;
+            border-radius: 7px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            background: #102b4e;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-button:hover {
+            background: #1c416d;
+        }
+
+        .submit-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .form-note {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .form-note.success {
+            color: #187344;
+        }
+
+        .form-note.error {
+            color: #b42318;
+        }
+
+        @media (max-width: 600px) {
+            .application-form {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-container">
+        <a href="../index.html" class="logo">EVORIS</a>
+        <a href="../index.html">Back to Home</a>
+    </div>
+</header>
+
+<main class="application-container">
+
+    <div class="application-header">
+        <h1>Executive Applications</h1>
+
+        <p>
+            Become part of the EVORIS leadership team.
+            Tell us about yourself, your interests, and how
+            you would contribute to our organization.
+        </p>
+    </div>
+
+    <form class="application-form" id="applicationForm">
+
+        <section class="form-section">
+            <h2>01 — Personal Information</h2>
+
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" maxlength="100" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" maxlength="254" required>
+            </div>
+
+            <div class="form-group">
+                <label for="school">School or Institution</label>
+                <input type="text" id="school" maxlength="150">
+            </div>
+
+            <div class="form-group">
+                <label for="grade">Current Grade</label>
+                <select id="grade" required>
+                    <option value="">Select your grade</option>
+                    <option>Grade 7</option>
+                    <option>Grade 8</option>
+                    <option>Grade 9</option>
+                    <option>Grade 10</option>
+                    <option>Grade 11</option>
+                    <option>Grade 12</option>
+                    <option>Other</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h2>02 — Position Selection</h2>
+
+            <div class="form-group">
+                <label for="position">Position of Interest</label>
+
+                <select id="position" required>
+                    <option value="">Select a position</option>
+                    <option value="coo">Chief Operating Officer</option>
+                    <option value="stem_research">Director of STEM & Research</option>
+                    <option value="communications">Director of Communications & PR</option>
+                    <option value="cfo">Chief Financial Officer</option>
+                    <option value="programs_events">Director of Programs & Events</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="motivation">
+                    Why are you interested in this position?
+                </label>
+                <textarea id="motivation" maxlength="3000" required></textarea>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h2>03 — Experience & Qualifications</h2>
+
+            <div class="form-group">
+                <label for="experience">
+                    Describe your relevant experience.
+                </label>
+                <textarea id="experience" maxlength="3000" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="contribution">
+                    What would you contribute to EVORIS?
+                </label>
+                <textarea id="contribution" maxlength="3000" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="additional">
+                    Anything else you'd like us to know? (Optional)
+                </label>
+                <textarea id="additional" maxlength="2000"></textarea>
+            </div>
+        </section>
+
+        <button type="submit" class="submit-button">
+            Submit Application
+        </button>
+
+        <p class="form-note" id="formStatus" aria-live="polite">
+            Your application will be submitted to EVORIS for review.
+        </p>
+
+    </form>
+
+</main>
+
+<!-- Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+// ========================================
+// 1. SUPABASE CONFIGURATION
+// ========================================
+
+const SUPABASE_URL =
+    "https://jcxtsayarudteclosyio.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// ========================================
+// 2. FORM ELEMENTS
+// ========================================
+
+const applicationForm =
+    document.getElementById("applicationForm");
+
+const submitButton =
+    applicationForm.querySelector(".submit-button");
+
+const formStatus =
+    document.getElementById("formStatus");
+
+
+// ========================================
+// 3. APPLICATION SUBMISSION
+// ========================================
+
+applicationForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!applicationForm.reportValidity()) {
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    formStatus.className = "form-note";
+    formStatus.textContent = "Submitting your application...";
+
+    // Collect the form information.
+
+    const application = {
+
+        full_name:
+            document.getElementById("fullName").value.trim(),
+
+        email:
+            document.getElementById("email").value.trim(),
+
+        school:
+            document.getElementById("school").value.trim() || null,
+
+        grade:
+            document.getElementById("grade").value,
+
+        position:
+            document.getElementById("position").value,
+
+        motivation:
+            document.getElementById("motivation").value.trim(),
+
+        experience:
+            document.getElementById("experience").value.trim(),
+
+        contribution:
+            document.getElementById("contribution").value.trim(),
+
+        additional_notes:
+            document.getElementById("additional").value.trim() || null
+
+    };
+
+
+    // Send the application to Supabase.
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("executive_applications")
+            .insert([application]);
+
+        if (error) {
+            throw error;
+        }
+
+        // Successful submission.
+
+        formStatus.className = "form-note success";
+
+        formStatus.textContent =
+            "Your application has been successfully submitted! Thank you for your interest in EVORIS.";
+
+        submitButton.textContent = "Application Submitted";
+
+        applicationForm.reset();
+
+    }
+
+    catch (error) {
+
+        console.error("Application submission error:", error);
+
+        formStatus.className = "form-note error";
+
+        formStatus.textContent =
+            "We couldn't submit your application. Please try again.";
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Application";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

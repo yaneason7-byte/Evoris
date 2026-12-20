@@ -1,0 +1,865 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks & Responsibilities | EVORIS</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f4f6fa;
+            color: #172033;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 250px;
+            padding: 28px 20px;
+            background: #101d35;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 38px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 14px;
+            margin: 5px 0;
+            border-radius: 8px;
+            color: #d5deed;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #263a5c;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 38px;
+            max-width: 1600px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 { margin: 0 0 8px; font-size: 29px; }
+        .subtitle { color: #778198; font-size: 14px; }
+
+        .account {
+            color: #667085;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat, .panel {
+            background: white;
+            border: 1px solid #e8ebf1;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(20, 35, 60, .035);
+        }
+
+        .stat-label {
+            color: #7a8497;
+            font-size: 13px;
+        }
+
+        .stat-number {
+            font-size: 29px;
+            font-weight: 750;
+            margin-top: 9px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin: 0 0 19px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 650;
+            margin: 15px 0 7px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #dce1e9;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: white;
+            color: #172033;
+        }
+
+        textarea { min-height: 95px; resize: vertical; }
+
+        input:focus, textarea:focus, select:focus {
+            outline: 2px solid #c9d8f4;
+            border-color: #5279b8;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 15px;
+            font-weight: 650;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #19365f;
+            color: white;
+            width: 100%;
+            margin-top: 19px;
+        }
+
+        .primary:hover { background: #254b7e; }
+
+        .secondary {
+            background: #edf1f7;
+            color: #263b5c;
+        }
+
+        .danger {
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .toolbar input { flex: 1; min-width: 150px; }
+        .toolbar select { width: auto; min-width: 145px; }
+
+        .task {
+            border: 1px solid #e7eaf0;
+            border-radius: 10px;
+            padding: 17px;
+            margin-bottom: 12px;
+            background: white;
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .task h3 {
+            font-size: 15px;
+            margin: 0 0 7px;
+        }
+
+        .task-description {
+            color: #737f92;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            margin: 8px 0 13px;
+        }
+
+        .task-meta {
+            color: #778198;
+            font-size: 12px;
+            margin: 10px 0;
+            line-height: 1.7;
+        }
+
+        .task-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .task-actions select {
+            width: auto;
+            min-width: 145px;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #edf1f7;
+            color: #45536a;
+        }
+
+        .priority.High, .priority.Urgent {
+            background: #fff0e8;
+            color: #b54708;
+        }
+
+        .priority.Low {
+            background: #edf7f0;
+            color: #267344;
+        }
+
+        .empty, .message {
+            padding: 22px;
+            text-align: center;
+            color: #788397;
+            font-size: 13px;
+        }
+
+        .message {
+            display: none;
+            text-align: left;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            background: #eef4ff;
+            color: #244879;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #a52a2a;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 1000px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 17px;
+            }
+
+            .brand { margin-bottom: 12px; }
+            .sidebar a { display: inline-block; padding: 9px; }
+            .main { margin-left: 0; padding: 20px; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .account { text-align: left; }
+            .stats { gap: 10px; }
+            .stat { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">EVORIS</div>
+    <a href="dashboard.html">Executive Workspace</a>
+    <a href="president.html">President's Office</a>
+    <a href="executive-management.html">Executive Management</a>
+    <a href="executives.html">Executive Directory</a>
+    <a href="programs.html">Programs</a>
+    <a href="competitions.html">Competitions</a>
+    <a href="tasks.html" class="active">Tasks & Responsibilities</a>
+</aside>
+
+<main class="main hidden" id="mainContent">
+
+    <div class="topbar">
+        <div>
+            <h1>Tasks & Responsibilities</h1>
+            <div class="subtitle">
+                Manage executive assignments, responsibilities and progress.
+            </div>
+        </div>
+
+        <div class="account">
+            <div id="accountEmail">Loading account...</div>
+            <button class="secondary" id="signOutButton" style="margin-top:9px;">
+                Sign Out
+            </button>
+        </div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">Total Tasks</div>
+            <div class="stat-number" id="totalTasks">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Pending</div>
+            <div class="stat-number" id="pendingTasks">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-number" id="progressTasks">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Completed</div>
+            <div class="stat-number" id="completedTasks">0</div>
+        </div>
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel" id="createPanel">
+            <h2>Create a Task</h2>
+
+            <form id="taskForm">
+
+                <label for="taskTitle">Task title</label>
+                <input
+                    id="taskTitle"
+                    maxlength="120"
+                    required
+                    placeholder="e.g. Prepare competition proposal"
+                >
+
+                <label for="taskDescription">Description</label>
+                <textarea
+                    id="taskDescription"
+                    placeholder="Describe the task and expected outcome..."
+                ></textarea>
+
+                <label for="taskAssignee">Assign to executive</label>
+                <select id="taskAssignee" required>
+                    <option value="">Loading executives...</option>
+                </select>
+
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option>
+                    <option>Urgent</option>
+                </select>
+
+                <label for="taskDueDate">Due date</label>
+                <input type="date" id="taskDueDate">
+
+                <button class="primary" type="submit" id="createButton">
+                    Create Task
+                </button>
+            </form>
+
+            <p class="subtitle" style="line-height:1.6; margin-top:15px;">
+                Only active executive accounts can receive assignments.
+            </p>
+        </div>
+
+        <div class="panel">
+            <h2>Task Overview</h2>
+
+            <div class="toolbar">
+                <input id="searchInput" placeholder="Search tasks...">
+
+                <select id="statusFilter">
+                    <option value="All">All statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <select id="priorityFilter">
+                    <option value="All">All priorities</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <button class="secondary" id="refreshButton" type="button">
+                    Refresh
+                </button>
+            </div>
+
+            <div id="taskList">
+                <div class="empty">Loading tasks...</div>
+            </div>
+        </div>
+
+    </section>
+</main>
+
+<div id="accessDenied" class="empty">
+    Verifying executive access...
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    let currentUser = null;
+    let currentRole = null;
+    let tasks = [];
+    let activeExecutives = [];
+
+    const roleLabels = {
+        president: "Founder & President",
+        coo: "Chief Operating Officer",
+        stem_research: "Director of STEM & Research",
+        communications: "Director of Communications & PR",
+        cfo: "Chief Financial Officer",
+        programs_events: "Director of Programs & Events"
+    };
+
+    const mainContent = document.getElementById("mainContent");
+    const accessDenied = document.getElementById("accessDenied");
+
+    function showMessage(message, isError = false) {
+        const box = document.getElementById("message");
+        box.textContent = message;
+        box.className = isError ? "message error" : "message";
+        box.style.display = "block";
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function formatDate(date) {
+        if (!date) return "No due date";
+
+        const parsed = new Date(date + "T00:00:00");
+
+        return parsed.toLocaleDateString("en-CA", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    }
+
+    function getExecutiveLabel(userId) {
+        const executive = activeExecutives.find(
+            person => person.user_id === userId
+        );
+
+        if (executive) {
+            const position = roleLabels[executive.role] || executive.role;
+
+            return `${executive.display_name} — ${position}`;
+        }
+
+        if (userId === currentUser.id) {
+            return `${currentUser.email} — ${roleLabels[currentRole] || currentRole}`;
+        }
+
+        return "Executive account";
+    }
+
+    async function checkAccess() {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+
+        if (!session) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: access, error } = await supabaseClient
+            .from("executive_access")
+            .select("role, is_active")
+            .eq("user_id", currentUser.id)
+            .eq("is_active", true)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!access || !access.is_active) {
+            accessDenied.textContent =
+                "Access denied. An active executive account is required.";
+            return;
+        }
+
+        currentRole = access.role;
+
+        document.getElementById("accountEmail").textContent =
+            currentUser.email || "Executive account";
+
+        if (currentRole !== "president") {
+            document.getElementById("createPanel").classList.add("hidden");
+        } else {
+            await loadActiveExecutives();
+        }
+
+        mainContent.classList.remove("hidden");
+        accessDenied.classList.add("hidden");
+
+        await loadTasks();
+    }
+
+    async function loadActiveExecutives() {
+        const dropdown = document.getElementById("taskAssignee");
+
+        dropdown.innerHTML = '<option value="">Loading executives...</option>';
+
+        const { data, error } = await supabaseClient.rpc(
+            "get_active_executives"
+        );
+
+        if (error) {
+            dropdown.innerHTML =
+                '<option value="">Unable to load executives</option>';
+
+            showMessage(
+                "Executive lookup failed: " + error.message,
+                true
+            );
+            return;
+        }
+
+        activeExecutives = data || [];
+
+        if (!activeExecutives.length) {
+            dropdown.innerHTML =
+                '<option value="">No active executives found</option>';
+            return;
+        }
+
+        dropdown.innerHTML = activeExecutives.map(executive => {
+            const position =
+                roleLabels[executive.role] || executive.role;
+
+            return `
+                <option value="${escapeHTML(executive.user_id)}">
+                    ${escapeHTML(executive.display_name)} — ${escapeHTML(position)}
+                </option>
+            `;
+        }).join("");
+    }
+
+    async function loadTasks() {
+        const list = document.getElementById("taskList");
+        list.innerHTML = '<div class="empty">Loading tasks...</div>';
+
+        const { data, error } = await supabaseClient
+            .from("executive_tasks")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            list.innerHTML =
+                '<div class="empty">Unable to load tasks.</div>';
+
+            showMessage(
+                "Could not load tasks: " + error.message,
+                true
+            );
+            return;
+        }
+
+        tasks = data || [];
+
+        updateStatistics();
+        renderTasks();
+    }
+
+    function updateStatistics() {
+        document.getElementById("totalTasks").textContent = tasks.length;
+
+        document.getElementById("pendingTasks").textContent =
+            tasks.filter(task => task.status === "Pending").length;
+
+        document.getElementById("progressTasks").textContent =
+            tasks.filter(task => task.status === "In Progress").length;
+
+        document.getElementById("completedTasks").textContent =
+            tasks.filter(task => task.status === "Completed").length;
+    }
+
+    function renderTasks() {
+        const list = document.getElementById("taskList");
+
+        const search = document.getElementById("searchInput")
+            .value.toLowerCase().trim();
+
+        const status = document.getElementById("statusFilter").value;
+        const priority = document.getElementById("priorityFilter").value;
+
+        const filtered = tasks.filter(task => {
+            const matchesSearch =
+                task.title.toLowerCase().includes(search) ||
+                (task.description || "").toLowerCase().includes(search) ||
+                getExecutiveLabel(task.assigned_to).toLowerCase().includes(search);
+
+            const matchesStatus =
+                status === "All" || task.status === status;
+
+            const matchesPriority =
+                priority === "All" || task.priority === priority;
+
+            return matchesSearch && matchesStatus && matchesPriority;
+        });
+
+        if (!filtered.length) {
+            list.innerHTML = '<div class="empty">No tasks found.</div>';
+            return;
+        }
+
+        list.innerHTML = filtered.map(task => `
+            <article class="task">
+                <div class="task-top">
+                    <div>
+                        <h3>${escapeHTML(task.title)}</h3>
+
+                        <span class="priority ${escapeHTML(task.priority)}">
+                            ${escapeHTML(task.priority)} Priority
+                        </span>
+                    </div>
+                </div>
+
+                ${task.description ? `
+                    <div class="task-description">
+                        ${escapeHTML(task.description)}
+                    </div>
+                ` : ""}
+
+                <div class="task-meta">
+                    <div>
+                        <strong>Assigned to:</strong>
+                        ${escapeHTML(getExecutiveLabel(task.assigned_to))}
+                    </div>
+
+                    <div>
+                        <strong>Due:</strong>
+                        ${formatDate(task.due_date)}
+                    </div>
+
+                    <div>
+                        <strong>Created:</strong>
+                        ${formatDate(task.created_at.slice(0, 10))}
+                    </div>
+                </div>
+
+                <div class="task-actions">
+                    <select
+                        aria-label="Task status"
+                        onchange="updateTaskStatus('${task.id}', this.value)"
+                    >
+                        <option value="Pending"
+                            ${task.status === "Pending" ? "selected" : ""}>
+                            Pending
+                        </option>
+
+                        <option value="In Progress"
+                            ${task.status === "In Progress" ? "selected" : ""}>
+                            In Progress
+                        </option>
+
+                        <option value="Completed"
+                            ${task.status === "Completed" ? "selected" : ""}>
+                            Completed
+                        </option>
+                    </select>
+
+                    ${currentRole === "president" ? `
+                        <button class="danger"
+                            onclick="deleteTask('${task.id}')">
+                            Delete
+                        </button>
+                    ` : ""}
+                </div>
+            </article>
+        `).join("");
+    }
+
+    document.getElementById("taskForm").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (currentRole !== "president") {
+            showMessage("Only the President can create tasks.", true);
+            return;
+        }
+
+        const title = document.getElementById("taskTitle").value.trim();
+        const description =
+            document.getElementById("taskDescription").value.trim();
+
+        const priority = document.getElementById("taskPriority").value;
+        const dueDate =
+            document.getElementById("taskDueDate").value || null;
+
+        const assignedTo =
+            document.getElementById("taskAssignee").value;
+
+        if (!title) {
+            showMessage("Please enter a task title.", true);
+            return;
+        }
+
+        if (!assignedTo ||
+            !activeExecutives.some(person => person.user_id === assignedTo)) {
+            showMessage("Please select an active executive.", true);
+            return;
+        }
+
+        const button = document.getElementById("createButton");
+        button.disabled = true;
+        button.textContent = "Creating...";
+
+        const { error } = await supabaseClient
+            .from("executive_tasks")
+            .insert({
+                title,
+                description,
+                priority,
+                due_date: dueDate,
+                assigned_to: assignedTo,
+                assigned_by: currentUser.id
+            });
+
+        button.disabled = false;
+        button.textContent = "Create Task";
+
+        if (error) {
+            showMessage(
+                "Task creation failed: " + error.message,
+                true
+            );
+            return;
+        }
+
+        event.target.reset();
+        document.getElementById("taskPriority").value = "Medium";
+
+        showMessage("Task successfully created.");
+        await loadTasks();
+    });
+
+    async function updateTaskStatus(taskId, newStatus) {
+        const task = tasks.find(item => item.id === taskId);
+        if (!task) return;
+
+        const { error } = await supabaseClient
+            .from("executive_tasks")
+            .update({ status: newStatus })
+            .eq("id", taskId);
+
+        if (error) {
+            showMessage(
+                "Could not update task: " + error.message,
+                true
+            );
+
+            await loadTasks();
+            return;
+        }
+
+        showMessage("Task status updated.");
+        await loadTasks();
+    }
+
+    async function deleteTask(taskId) {
+        if (currentRole !== "president") return;
+
+        if (!confirm("Are you sure you want to delete this task?")) {
+            return;
+        }
+
+        const { error } = await supabaseClient
+            .from("executive_tasks")
+            .delete()
+            .eq("id", taskId);
+
+        if (error) {
+            showMessage(
+                "Could not delete task: " + error.message,
+                true
+            );
+            return;
+        }
+
+        showMessage("Task deleted.");
+        await loadTasks();
+    }
+
+    document.getElementById("searchInput")
+        .addEventListener("input", renderTasks);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", renderTasks);
+
+    document.getElementById("priorityFilter")
+        .addEventListener("change", renderTasks);
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadTasks);
+
+    document.getElementById("signOutButton")
+        .addEventListener("click", async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = "login.html";
+        });
+
+    checkAccess().catch(error => {
+        accessDenied.textContent =
+            "Unable to verify executive access: " + error.message;
+    });
+</script>
+
+</body>
+</html>

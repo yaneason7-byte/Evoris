@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Executive Profile | EVORIS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #17243a;
+}
+
+.navbar {
+    height: 70px;
+    background: #101d35;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6%;
+}
+
+.logo {
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+.navbar a.back {
+    color: #dce6f7;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+}
+
+.heading p {
+    color: #68758a;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(20,35,60,.06);
+    border: 1px solid #e8edf4;
+}
+
+.account {
+    padding: 15px;
+    background: #f5f7fb;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    color: #53627a;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.account strong {
+    color: #17243a;
+}
+
+label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    margin: 20px 0 8px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d8e0eb;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    background: white;
+}
+
+input:focus, textarea:focus {
+    border-color: #3769d5;
+    box-shadow: 0 0 0 3px rgba(55,105,213,.1);
+}
+
+textarea {
+    min-height: 145px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.hint {
+    font-size: 12px;
+    color: #78859a;
+    margin-top: 7px;
+}
+
+button {
+    margin-top: 25px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #2458c6;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1947a8;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#message {
+    display: none;
+    margin-top: 18px;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.success {
+    display: block !important;
+    background: #e8f7ee;
+    color: #176438;
+}
+
+.error {
+    display: block !important;
+    background: #fff0f0;
+    color: #a52b2b;
+}
+
+.info {
+    display: block !important;
+    background: #edf3ff;
+    color: #2451a0;
+}
+
+@media(max-width:600px) {
+    .container { margin-top: 25px; }
+    .card { padding: 21px; }
+    .heading h1 { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="../index.html" class="logo">EVORIS</a>
+    <a href="dashboard.html" class="back">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h1>My Executive Profile</h1>
+        <p>Manage the information displayed on your EVORIS executive profile.</p>
+    </div>
+
+    <section class="card">
+
+        <div class="account">
+            Signed in as: <strong id="accountEmail">Checking account...</strong>
+        </div>
+
+        <form id="profileForm">
+
+            <label for="fullName">Full Name</label>
+            <input
+                type="text"
+                id="fullName"
+                maxlength="100"
+                placeholder="Enter your full name"
+                required
+            >
+
+            <label for="bio">Executive Biography</label>
+            <textarea
+                id="bio"
+                maxlength="1000"
+                placeholder="Introduce yourself, your role, interests, and goals within EVORIS..."
+            ></textarea>
+
+            <div class="hint">
+                Maximum 1,000 characters. Keep your biography appropriate for an organizational directory.
+            </div>
+
+            <button type="submit" id="saveButton">Save Profile</button>
+
+            <div id="message" role="status" aria-live="polite"></div>
+
+        </form>
+    </section>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const form = document.getElementById("profileForm");
+const fullNameInput = document.getElementById("fullName");
+const bioInput = document.getElementById("bio");
+const accountEmail = document.getElementById("accountEmail");
+const saveButton = document.getElementById("saveButton");
+const message = document.getElementById("message");
+
+let currentUser = null;
+let profileExists = false;
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+}
+
+async function initializeProfile() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+
+        if (!session) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        currentUser = session.user;
+        accountEmail.textContent = currentUser.email || "Signed-in account";
+
+        const { data: active, error: accessError } =
+            await db.rpc("evoris_is_active_executive");
+
+        if (accessError) throw accessError;
+
+        if (active !== true) {
+            document.querySelector(".card").textContent =
+                "Access denied. Only approved active executives can manage profiles.";
+            return;
+        }
+
+        const { data: profile, error: profileError } = await db
+            .from("executive_profiles")
+            .select("full_name, bio")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (profile) {
+            profileExists = true;
+            fullNameInput.value = profile.full_name || "";
+            bioInput.value = profile.bio || "";
+        }
+
+        showMessage(
+            profileExists
+                ? "Your existing profile has been loaded."
+                : "Welcome! Create your executive profile below.",
+            "info"
+        );
+
+    } catch (error) {
+        console.error(error);
+        showMessage("Could not load your profile: " + error.message, "error");
+    }
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const fullName = fullNameInput.value.trim();
+    const bio = bioInput.value.trim();
+
+    if (!fullName) {
+        showMessage("Please enter your full name.", "error");
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const profileData = {
+            user_id: currentUser.id,
+            full_name: fullName,
+            bio: bio,
+            updated_at: new Date().toISOString()
+        };
+
+        let result;
+
+        if (profileExists) {
+            result = await db
+                .from("executive_profiles")
+                .update({
+                    full_name: fullName,
+                    bio: bio,
+                    updated_at: profileData.updated_at
+                })
+                .eq("user_id", currentUser.id);
+        } else {
+            result = await db
+                .from("executive_profiles")
+                .insert(profileData);
+        }
+
+        if (result.error) throw result.error;
+
+        profileExists = true;
+        showMessage("Profile saved successfully!", "success");
+
+    } catch (error) {
+        console.error(error);
+        showMessage("Could not save your profile: " + error.message, "error");
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Profile";
+    }
+});
+
+initializeProfile();
+</script>
+
+</body>
+</html>

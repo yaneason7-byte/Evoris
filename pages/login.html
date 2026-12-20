@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVORIS | Executive Access</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101d32;color:#182a43;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:25px}
+.container{width:100%;max-width:510px;background:#fff;border-radius:17px;padding:38px;box-shadow:0 25px 80px #0005}
+.brand{font-family:Georgia,serif;font-size:29px;letter-spacing:4px;color:#172c4d}
+.eyebrow{color:#aa8547;font-size:11px;letter-spacing:2px;font-weight:800;text-transform:uppercase;margin-top:8px}
+h1{font-family:Georgia,serif;font-size:30px;margin:27px 0 9px;color:#172c4d}
+.subtitle{color:#718096;font-size:14px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:700;margin:18px 0 7px}
+input{width:100%;padding:13px;border:1px solid #dce2eb;border-radius:8px;font-size:15px}
+button{width:100%;padding:13px;border:0;border-radius:8px;font-weight:800;cursor:pointer;margin-top:14px;font-size:14px}
+.primary{background:#172c4d;color:white}
+.google{background:white;border:1px solid #dce2eb;color:#24354e}
+.switch{background:transparent;color:#9a773c;margin-top:9px}
+.message{display:none;margin-top:18px;padding:14px;border-radius:9px;font-size:14px;line-height:1.6}
+.message.show{display:block}
+.info{background:#edf3fb;color:#34516f}
+.success{background:#e6f5ec;color:#236443}
+.error{background:#fbe9e9;color:#a33b43}
+.letter{display:none;margin-top:25px;padding:27px;border:1px solid #e7dfd0;background:#fcfaf5}
+.letter.show{display:block}
+.letter .seal{font-family:Georgia,serif;color:#aa8547;letter-spacing:3px;font-size:11px;font-weight:bold}
+.letter h2{font-family:Georgia,serif;font-size:26px;color:#172c4d;margin:15px 0}
+.letter p{font-family:Georgia,serif;font-size:15px;line-height:1.8;color:#465267}
+.letter .signature{font-family:Georgia,serif;font-weight:bold;color:#172c4d;margin-top:22px}
+.hidden{display:none!important}
+.footer{font-size:11px;color:#98a2b1;text-align:center;margin-top:25px}
+@media(max-width:500px){.container{padding:25px}.brand{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="brand">EVORIS</div>
+    <div class="eyebrow">STEM & Innovation Society</div>
+
+    <section id="authSection">
+        <h1 id="heading">Executive Access</h1>
+        <p class="subtitle" id="description">Sign in to access your EVORIS executive workspace.</p>
+
+        <div id="form">
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+
+            <button class="primary" id="submitButton">Sign in</button>
+            <button class="google" id="googleButton">Continue with Google</button>
+            <button class="switch" id="switchButton">Need an account? Register</button>
+        </div>
+    </section>
+
+    <section id="decisionSection" class="hidden">
+        <div class="eyebrow">EVORIS · Admissions Office</div>
+        <h1 id="decisionHeading">Application status</h1>
+        <p class="subtitle" id="decisionSubtitle"></p>
+
+        <div class="letter" id="decisionLetter">
+            <div class="seal">EVORIS · OFFICIAL NOTICE</div>
+            <h2 id="letterTitle"></h2>
+            <p id="letterGreeting"></p>
+            <p id="letterBody"></p>
+            <p id="letterMessage"></p>
+            <p id="letterDate"></p>
+            <div class="signature">EVORIS Executive Administration</div>
+            <div class="eyebrow">STEM & Innovation Society</div>
+        </div>
+
+        <button class="primary hidden" id="welcomeButton">Continue to your welcome page</button>
+        <button class="switch" id="backButton">Sign out</button>
+    </section>
+
+    <div id="message" class="message"></div>
+    <div class="footer">EVORIS · Executive Administration Portal</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY="sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let registering=false;
+let currentUser=null;
+
+const roles={
+    president:"President",
+    coo:"Chief Operating Officer",
+    stem_research:"Director of STEM & Research",
+    communications:"Director of Communications",
+    cfo:"Chief Financial Officer",
+    programs_events:"Director of Programs & Events"
+};
+
+const $=id=>document.getElementById(id);
+
+function showMessage(text,type="info"){
+    $("message").textContent=text;
+    $("message").className="message show "+type;
+}
+
+function clearMessage(){
+    $("message").className="message";
+    $("message").textContent="";
+}
+
+function showLogin(){
+    $("authSection").classList.remove("hidden");
+    $("decisionSection").classList.add("hidden");
+    clearMessage();
+}
+
+function showDecision(){
+    $("authSection").classList.add("hidden");
+    $("decisionSection").classList.remove("hidden");
+    $("decisionLetter").classList.add("show");
+    clearMessage();
+}
+
+function formatDate(date){
+    if(!date)return "Decision date: Not available";
+    return "Decision date: "+new Date(date).toLocaleDateString(undefined,{
+        year:"numeric",month:"long",day:"numeric"
+    });
+}
+
+async function routeUser(){
+    const {data:{session},error:sessionError}=await db.auth.getSession();
+    if(sessionError||!session)return;
+
+    currentUser=session.user;
+
+    // Ensure the account has claimed its appointment.
+    const {error:claimError}=await db.rpc("evoris_claim_executive_access");
+    if(claimError){
+        showLogin();
+        showMessage(claimError.message,"error");
+        return;
+    }
+
+    const {data:decision,error}=await db.rpc("evoris_get_my_decision");
+
+    if(error){
+        showLogin();
+        showMessage("We couldn't retrieve your admissions decision: "+error.message,"error");
+        return;
+    }
+
+    if(!decision){
+        showLogin();
+        showMessage("No executive appointment was found for this account. Please contact the EVORIS administration team.","error");
+        return;
+    }
+
+    const status=decision.status;
+    const role=roles[decision.role]||"EVORIS Executive";
+
+    if(status==="approved"){
+        location.href="welcome.html";
+        return;
+    }
+
+    showDecision();
+
+    if(status==="pending"){
+        $("decisionHeading").textContent="Application Under Review";
+        $("decisionSubtitle").textContent="Your EVORIS executive application is currently being reviewed.";
+        $("letterTitle").textContent="Thank you for applying.";
+        $("letterGreeting").textContent="Dear EVORIS Applicant,";
+        $("letterBody").textContent="Thank you for your interest in serving as "+role+" at EVORIS. Your application has been received and is awaiting a final decision from the Executive Administration.";
+        $("letterMessage").textContent="You will be able to access your executive workspace once your appointment has been approved.";
+        $("letterDate").textContent="Status: Pending review";
+    }else if(status==="rejected"){
+        $("decisionHeading").textContent="Application Decision";
+        $("decisionSubtitle").textContent="Your application has received a final decision.";
+        $("letterTitle").textContent="Application Decision";
+        $("letterGreeting").textContent="Dear EVORIS Applicant,";
+        $("letterBody").textContent="Thank you for your interest in joining EVORIS as "+role+". After reviewing your application, the Executive Administration has decided not to proceed with this appointment at this time.";
+        $("letterMessage").textContent=decision.decision_message||"We appreciate the time and interest you invested in your application and wish you the best in your future endeavours.";
+        $("letterDate").textContent=formatDate(decision.reviewed_at);
+    }else{
+        showLogin();
+        showMessage("Your account does not have a recognized admissions status. Please contact EVORIS administration.","error");
+    }
+}
+
+$("submitButton").addEventListener("click",async()=>{
+    clearMessage();
+    const email=$("email").value.trim();
+    const password=$("password").value;
+
+    if(!email||!password){
+        showMessage("Please enter your email address and password.","error");
+        return;
+    }
+
+    $("submitButton").disabled=true;
+    $("submitButton").textContent="Please wait...";
+
+    try{
+        if(registering){
+            const {data,error}=await db.auth.signUp({
+                email,
+                password,
+                options:{emailRedirectTo:window.location.href.split("?")[0]}
+            });
+            if(error)throw error;
+
+            if(data.session){
+                await routeUser();
+            }else{
+                showMessage("Registration received. Check your email for a verification link. Once verified, return here and sign in.","success");
+            }
+        }else{
+            const {error}=await db.auth.signInWithPassword({email,password});
+            if(error)throw error;
+            await routeUser();
+        }
+    }catch(error){
+        showMessage(error.message,"error");
+    }finally{
+        $("submitButton").disabled=false;
+        $("submitButton").textContent=registering?"Create account":"Sign in";
+    }
+});
+
+$("switchButton").addEventListener("click",()=>{
+    registering=!registering;
+    $("heading").textContent=registering?"Create your account":"Executive Access";
+    $("description").textContent=registering
+        ?"Register using the exact email address associated with your EVORIS appointment."
+        :"Sign in to access your EVORIS executive workspace.";
+    $("submitButton").textContent=registering?"Create account":"Sign in";
+    $("password").autocomplete=registering?"new-password":"current-password";
+    $("switchButton").textContent=registering?"Already have an account? Sign in":"Need an account? Register";
+    clearMessage();
+});
+
+$("googleButton").addEventListener("click",async()=>{
+    clearMessage();
+    const {error}=await db.auth.signInWithOAuth({
+        provider:"google",
+        options:{redirectTo:window.location.href.split("?")[0]}
+    });
+    if(error)showMessage(error.message,"error");
+});
+
+$("welcomeButton").addEventListener("click",()=>{
+    location.href="welcome.html";
+});
+
+$("backButton").addEventListener("click",async()=>{
+    await db.auth.signOut();
+    currentUser=null;
+    showLogin();
+    $("password").value="";
+});
+
+async function start(){
+    const {data:{session}}=await db.auth.getSession();
+    if(session){
+        await routeUser();
+    }
+}
+
+start();
+</script>
+</body>
+</html>

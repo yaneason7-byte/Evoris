@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programs | EVORIS</title>
+<link rel="stylesheet" href="../style.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f5f7fb;
+    color: #17243a;
+    font-family: Arial, sans-serif;
+}
+
+.navbar { background: white; border-bottom: 1px solid #e7ebf2; }
+
+.nav-container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: #173b70;
+    text-decoration: none;
+}
+
+.nav-links { display: flex; flex-wrap: wrap; gap: 20px; }
+
+.nav-links a {
+    color: #536174;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav-links a:hover, .nav-links a.active { color: #173b70; }
+
+main {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 24px;
+}
+
+.page-hero {
+    padding: 65px 35px;
+    background: linear-gradient(120deg, #102e59, #285b94);
+    color: white;
+    border-radius: 18px;
+    margin-bottom: 45px;
+}
+
+.eyebrow {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #9cbbe7;
+}
+
+.page-hero h1 { font-size: clamp(32px, 5vw, 48px); margin: 15px 0; }
+
+.page-hero p {
+    max-width: 700px;
+    line-height: 1.8;
+    color: #e0e9f6;
+}
+
+.programs-intro { max-width: 750px; margin-bottom: 30px; }
+.programs-intro h2 { font-size: 29px; }
+
+.programs-intro p, .program-card p { color: #687589; line-height: 1.8; }
+
+.programs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+.program-card {
+    background: white;
+    padding: 26px;
+    border: 1px solid #e7ebf2;
+    border-radius: 14px;
+}
+
+.program-number { color: #4778b6; font-weight: bold; font-size: 13px; }
+.program-card h3 { margin-top: 18px; }
+
+.programs-cta {
+    margin-top: 45px;
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid #e7ebf2;
+}
+
+.btn-primary {
+    display: inline-block;
+    background: #173b70;
+    color: white;
+    padding: 13px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin-top: 12px;
+}
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: #778397;
+    font-size: 13px;
+}
+
+.admin-panel {
+    background: white;
+    padding: 25px;
+    margin-top: 35px;
+    border: 1px solid #dce4ef;
+    border-radius: 14px;
+}
+
+.admin-panel input, .admin-panel textarea, .admin-panel select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #d8deea;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.admin-panel textarea { min-height: 90px; }
+
+.admin-panel button, .program-admin button {
+    background: #173b70;
+    color: white;
+    border: 0;
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.admin-panel button:disabled { opacity: 0.6; cursor: wait; }
+
+.program-admin {
+    border: 1px solid #e1e6ef;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 12px;
+}
+
+.program-admin button.delete { background: #a83232; margin-left: 8px; }
+
+#adminMessage { font-weight: bold; }
+
+@media(max-width: 700px) {
+    .nav-container { flex-direction: column; align-items: flex-start; }
+    .page-hero { padding: 35px 22px; }
+    main { padding: 20px 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-container">
+        <a href="../index.html" class="logo">EVORIS</a>
+        <nav class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="programs.html" class="active">Programs</a>
+            <a href="competitions.html">Competitions</a>
+            <a href="leadership.html">Leadership</a>
+            <a href="login.html">Executive Sign In</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+<section class="page-hero">
+    <p class="eyebrow">WHAT WE DO</p>
+    <h1>Programs & Initiatives</h1>
+    <p>
+        Creating opportunities for young minds to explore,
+        research, collaborate, and develop their potential
+        across science, technology, engineering, and mathematics.
+    </p>
+</section>
+
+<section class="programs-intro">
+    <p class="eyebrow">OUR APPROACH</p>
+    <h2>Learning Beyond the Classroom</h2>
+    <p>
+        EVORIS aims to provide accessible opportunities for students
+        to apply their knowledge, explore unfamiliar ideas, and
+        develop practical skills through structured STEM initiatives.
+    </p>
+</section>
+
+<section class="programs-grid" id="programGrid">
+    <p>Loading programs...</p>
+</section>
+
+<section class="programs-cta">
+    <h2>Discover What You Can Achieve</h2>
+    <p>Explore opportunities to learn, contribute, and participate in EVORIS.</p>
+    <a href="competitions.html" class="btn-primary">View Competitions</a>
+</section>
+
+<section id="adminPanel" class="admin-panel" hidden>
+    <h2>Program Management</h2>
+    <p>Create and manage EVORIS programs.</p>
+
+    <form id="programForm">
+        <label for="programTitle">Program Title</label>
+        <input id="programTitle" required maxlength="150">
+
+        <label for="programCategory">Category</label>
+        <input id="programCategory" required maxlength="100"
+               placeholder="Research, Workshop, Competition...">
+
+        <label for="programDescription">Description</label>
+        <textarea id="programDescription" required maxlength="5000"></textarea>
+
+        <label for="programStatus">Program Status</label>
+        <select id="programStatus">
+            <option value="Planning">Planning</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+
+        <button id="saveProgramButton" type="submit">Add Program</button>
+        <button id="cancelEditButton" type="button" hidden>Cancel Edit</button>
+    </form>
+
+    <p id="adminMessage"></p>
+    <h3>Manage Existing Programs</h3>
+    <div id="adminProgramList">Loading...</div>
+</section>
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 EVORIS Science & Innovation Society. All rights reserved.</p>
+    <p>Explore Beyond. Create Tomorrow.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const programGrid = document.getElementById("programGrid");
+const adminPanel = document.getElementById("adminPanel");
+const programForm = document.getElementById("programForm");
+const adminMessage = document.getElementById("adminMessage");
+
+let editingId = null;
+let isPresident = false;
+
+async function loadPrograms() {
+    const { data, error } = await db
+        .from("programs")
+        .select("*")
+        .eq("status", "Open")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        programGrid.textContent = "Could not load programs: " + error.message;
+        return;
+    }
+
+    programGrid.replaceChildren();
+
+    if (!data || data.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "New programs and initiatives will be announced here.";
+        programGrid.appendChild(empty);
+        return;
+    }
+
+    data.forEach((program, index) => {
+        const card = document.createElement("article");
+        card.className = "program-card";
+
+        const number = document.createElement("span");
+        number.className = "program-number";
+        number.textContent = String(index + 1).padStart(2, "0");
+
+        const heading = document.createElement("h3");
+        heading.textContent = program.title;
+
+        const category = document.createElement("p");
+        category.textContent = program.category || "EVORIS Initiative";
+
+        const description = document.createElement("p");
+        description.textContent = program.description || "";
+
+        card.append(number, heading, category, description);
+        programGrid.appendChild(card);
+    });
+}
+
+async function initializeAdmin() {
+    const { data: { user }, error: authError } = await db.auth.getUser();
+    if (authError || !user) return;
+
+    const { data: access, error } = await db
+        .from("executive_access")
+        .select("role, is_active")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+    if (error || !access || access.role !== "president") return;
+
+    isPresident = true;
+    adminPanel.hidden = false;
+    await loadAdminPrograms();
+}
+
+async function loadAdminPrograms() {
+    const list = document.getElementById("adminProgramList");
+    list.textContent = "Loading programs...";
+
+    const { data, error } = await db
+        .from("programs")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.textContent = "Could not load programs: " + error.message;
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+        list.textContent = "No programs created yet.";
+        return;
+    }
+
+    data.forEach(program => {
+        const item = document.createElement("div");
+        item.className = "program-admin";
+
+        const heading = document.createElement("h4");
+        heading.textContent = program.title;
+
+        const details = document.createElement("p");
+        details.textContent = (program.category || "Uncategorized") +
+            " • " + program.status;
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+
+        editButton.addEventListener("click", () => {
+            editingId = program.id;
+            document.getElementById("programTitle").value = program.title;
+            document.getElementById("programCategory").value = program.category || "";
+            document.getElementById("programDescription").value = program.description || "";
+            document.getElementById("programStatus").value = program.status;
+
+            document.getElementById("saveProgramButton").textContent = "Save Changes";
+            document.getElementById("cancelEditButton").hidden = false;
+            programForm.scrollIntoView({ behavior: "smooth" });
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", async () => {
+            if (!isPresident || !confirm("Delete this program permanently?")) return;
+
+            const { error } = await db
+                .from("programs")
+                .delete()
+                .eq("id", program.id);
+
+            if (error) {
+                alert("Could not delete: " + error.message);
+                return;
+            }
+
+            await loadPrograms();
+            await loadAdminPrograms();
+        });
+
+        item.append(heading, details, editButton, deleteButton);
+        list.appendChild(item);
+    });
+}
+
+programForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!isPresident) return;
+
+    const button = document.getElementById("saveProgramButton");
+    button.disabled = true;
+
+    const program = {
+        title: document.getElementById("programTitle").value.trim(),
+        category: document.getElementById("programCategory").value.trim(),
+        description: document.getElementById("programDescription").value.trim(),
+        status: document.getElementById("programStatus").value
+    };
+
+    let result;
+
+    if (editingId) {
+        result = await db.from("programs").update(program).eq("id", editingId);
+    } else {
+        result = await db.from("programs").insert([program]);
+    }
+
+    button.disabled = false;
+
+    if (result.error) {
+        adminMessage.textContent = "Error: " + result.error.message;
+        adminMessage.style.color = "#b42318";
+        return;
+    }
+
+    adminMessage.textContent = "Program saved successfully!";
+    adminMessage.style.color = "#16803c";
+
+    resetForm();
+    await loadPrograms();
+    await loadAdminPrograms();
+});
+
+function resetForm() {
+    editingId = null;
+    programForm.reset();
+    document.getElementById("saveProgramButton").textContent = "Add Program";
+    document.getElementById("cancelEditButton").hidden = true;
+}
+
+document.getElementById("cancelEditButton").addEventListener("click", resetForm);
+
+async function initialize() {
+    await loadPrograms();
+    await initializeAdmin();
+}
+
+initialize();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Directory | EVORIS</title>
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fa;
+    color: #17243a;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 24px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.header a {
+    color: #3157c8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+h1 { margin: 0 0 8px; }
+
+.subtitle {
+    color: #748096;
+    margin: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.stat {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #17243a0b;
+}
+
+.stat span {
+    color: #78849a;
+    font-size: 13px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 7px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.toolbar input,
+.toolbar select {
+    padding: 13px;
+    border: 1px solid #dce2ec;
+    border-radius: 9px;
+    background: white;
+    font-size: 14px;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.section-title {
+    margin: 30px 0 16px;
+    font-size: 19px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #17243a0b;
+    border: 1px solid #edf0f5;
+}
+
+.card.president {
+    border: 1px solid #c8d5ff;
+}
+
+.avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #e8edff;
+    color: #3157c8;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    font-size: 21px;
+    margin-bottom: 17px;
+}
+
+.name {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.position {
+    color: #3157c8;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.bio {
+    color: #6c788e;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.badge {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3157c8;
+    border-radius: 20px;
+    padding: 6px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 13px;
+}
+
+.empty, .loading {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    text-align: center;
+    color: #718096;
+    grid-column: 1 / -1;
+}
+
+@media(max-width: 650px) {
+    .stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+    <div class="header">
+        <div>
+            <h1>Executive Directory</h1>
+            <p class="subtitle">Meet the people leading EVORIS.</p>
+        </div>
+        <a href="dashboard.html">← Dashboard</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <span>Active Executives</span>
+            <strong id="totalCount">—</strong>
+        </div>
+        <div class="stat">
+            <span>Departments</span>
+            <strong id="departmentCount">—</strong>
+        </div>
+        <div class="stat">
+            <span>Profiles Published</span>
+            <strong id="profileCount">—</strong>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <input id="search" type="search" placeholder="Search executives...">
+        <select id="department">
+            <option value="all">All departments</option>
+        </select>
+    </div>
+
+    <h2 class="section-title">Our Leadership Team</h2>
+
+    <div class="grid" id="directory">
+        <div class="loading">Loading directory...</div>
+    </div>
+
+    <p id="status"></p>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const directory = document.getElementById("directory");
+const searchInput = document.getElementById("search");
+const departmentSelect = document.getElementById("department");
+
+let executives = [];
+
+const roles = {
+    president: {
+        title: "President",
+        department: "Leadership"
+    },
+    coo: {
+        title: "Chief Operating Officer",
+        department: "Operations"
+    },
+    stem_research: {
+        title: "Director of STEM & Research",
+        department: "STEM & Research"
+    },
+    communications: {
+        title: "Director of Communications",
+        department: "Communications"
+    },
+    cfo: {
+        title: "Chief Financial Officer",
+        department: "Finance"
+    },
+    programs_events: {
+        title: "Director of Programs & Events",
+        department: "Programs & Events"
+    }
+};
+
+function makeElement(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    return element;
+}
+
+function render() {
+    const term = searchInput.value.trim().toLowerCase();
+    const department = departmentSelect.value;
+
+    const filtered = executives.filter(person => {
+        const searchable = [
+            person.name,
+            person.title,
+            person.department,
+            person.bio
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(term) &&
+            (department === "all" || person.department === department);
+    });
+
+    directory.replaceChildren();
+
+    if (!filtered.length) {
+        directory.appendChild(
+            makeElement("div", "empty", "No matching executives found.")
+        );
+        return;
+    }
+
+    filtered.forEach(person => {
+        const card = makeElement(
+            "article",
+            person.role === "president" ? "card president" : "card"
+        );
+
+        const avatar = makeElement(
+            "div",
+            "avatar",
+            person.name ? person.name.charAt(0).toUpperCase() : "E"
+        );
+
+        const badge = makeElement(
+            "span",
+            "badge",
+            person.role === "president" ? "FOUNDER / PRESIDENT" : person.department
+        );
+
+        const name = makeElement(
+            "div", "name", person.name || "Name not added"
+        );
+
+        const position = makeElement(
+            "div", "position", person.title
+        );
+
+        const bio = makeElement(
+            "p", "bio",
+            person.bio || "Executive biography coming soon."
+        );
+
+        card.append(avatar, badge, name, position, bio);
+        directory.appendChild(card);
+    });
+}
+
+async function loadDirectory() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const { data: access, error: accessError } = await db.rpc(
+            "evoris_claim_executive_access"
+        );
+
+        if (accessError) throw accessError;
+
+        if (!access || access.status !== "approved") {
+            throw new Error("Your executive account is not approved.");
+        }
+
+        const { data, error } = await db.rpc(
+            "evoris_directory_list"
+        );
+
+        if (error) throw error;
+
+        executives = (data || []).map(person => {
+            const role = roles[person.role];
+
+            if (!role) return null;
+
+            return {
+                role: person.role,
+                name: person.full_name || "",
+                bio: person.bio || "",
+                title: role.title,
+                department: role.department
+            };
+        }).filter(Boolean);
+
+        const departments = [...new Set(
+            executives.map(person => person.department)
+        )];
+
+        departments.forEach(department => {
+            const option = document.createElement("option");
+            option.value = department;
+            option.textContent = department;
+            departmentSelect.appendChild(option);
+        });
+
+        document.getElementById("totalCount").textContent =
+            executives.length;
+
+        document.getElementById("departmentCount").textContent =
+            departments.length;
+
+        document.getElementById("profileCount").textContent =
+            executives.filter(person => person.name && person.bio).length;
+
+        render();
+
+        document.getElementById("status").textContent =
+            "Directory successfully synchronized with EVORIS.";
+
+    } catch (error) {
+        console.error(error);
+        directory.replaceChildren(
+            makeElement("div", "empty", "Could not load directory: " + error.message)
+        );
+    }
+}
+
+searchInput.addEventListener("input", render);
+departmentSelect.addEventListener("change", render);
+
+loadDirectory();
+</script>
+
+</body>
+</html>

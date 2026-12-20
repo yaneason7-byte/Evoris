@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVORIS | Executive Welcome</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101d32;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:25px}
+.container{width:100%;max-width:700px;text-align:center}
+.brand{font-family:Georgia,serif;font-size:36px;letter-spacing:7px;color:#d5b16d}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#d5b16d;font-weight:bold;margin-top:14px}
+.line{height:1px;background:#ffffff30;max-width:100px;margin:28px auto}
+h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,60px);font-weight:400}
+.name{color:#d5b16d}
+.subtitle{color:#c4cedc;line-height:1.8;font-size:15px}
+.card{margin:35px auto 0;padding:28px;border:1px solid #ffffff30;background:#ffffff0b;border-radius:13px;max-width:510px}
+.card small{color:#d5b16d;letter-spacing:2px;font-weight:bold}
+.card h2{font-family:Georgia,serif;font-size:27px;font-weight:400}
+button{border:0;background:#d1ac69;color:#14233a;font-weight:bold;padding:15px 24px;border-radius:7px;cursor:pointer;margin-top:25px}
+.secondary{display:block;background:transparent;color:#c4cedc;margin:10px auto;text-decoration:underline}
+#loading{color:#d5b16d;line-height:1.8}
+#error{display:none;background:#512e38;border:1px solid #a45b65;padding:20px;border-radius:10px;margin-top:25px;text-align:left;overflow-wrap:anywhere;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="brand">EVORIS</div>
+    <div class="eyebrow">STEM & INNOVATION SOCIETY</div>
+    <div class="line"></div>
+
+    <div id="loading">Preparing your welcome...</div>
+    <div id="error"></div>
+
+    <div id="content" style="display:none">
+        <div class="eyebrow">OFFICIAL EXECUTIVE WELCOME</div>
+        <h1>Welcome to <span class="name">EVORIS.</span></h1>
+        <p class="subtitle">
+            Your appointment has been approved. We are pleased to welcome you
+            to the EVORIS Executive Team.
+        </p>
+
+        <div class="card">
+            <small>YOUR APPOINTMENT</small>
+            <h2 id="role">Executive</h2>
+            <p id="person"></p>
+            <p class="subtitle">Your journey with EVORIS begins here.</p>
+        </div>
+
+        <button onclick="location.href='dashboard.html'">
+            Enter Executive Workspace →
+        </button>
+        <button class="secondary" id="signout">Sign out</button>
+    </div>
+</div>
+
+<script>
+const SUPABASE_URL="https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY="sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const roles={
+    president:"President",
+    coo:"Chief Operating Officer",
+    stem_research:"Director of STEM & Research",
+    communications:"Director of Communications",
+    cfo:"Chief Financial Officer",
+    programs_events:"Director of Programs & Events"
+};
+
+let db;
+
+function showError(message){
+    document.getElementById("loading").style.display="none";
+    const box=document.getElementById("error");
+    box.style.display="block";
+    box.textContent="Welcome page couldn't load. "+String(message);
+}
+
+async function initialize(){
+    try{
+        if(!window.supabase){
+            throw new Error("Supabase library did not load. Refresh and try again.");
+        }
+
+        db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+        document.getElementById("loading").textContent="Checking your login...";
+
+        const {data:{session},error:sessionError}=await db.auth.getSession();
+
+        if(sessionError) throw sessionError;
+        if(!session){
+            location.href="login.html";
+            return;
+        }
+
+        document.getElementById("loading").textContent="Checking your executive appointment...";
+
+        const {data:decision,error:decisionError}=await db.rpc("evoris_get_my_decision");
+
+        if(decisionError) throw new Error("Decision lookup: "+decisionError.message);
+        if(!decision) throw new Error("No executive decision was returned.");
+
+        if(decision.status!=="approved"){
+            location.href="login.html";
+            return;
+        }
+
+        document.getElementById("loading").textContent="Loading your executive profile...";
+
+        let fullName=session.user.email;
+
+        const {data:profile,error:profileError}=await db
+            .from("executive_profiles")
+            .select("full_name")
+            .eq("user_id",session.user.id)
+            .maybeSingle();
+
+        if(profileError){
+            console.warn("Profile lookup:",profileError.message);
+        }else if(profile?.full_name){
+            fullName=profile.full_name;
+        }
+
+        document.getElementById("role").textContent=
+            roles[decision.role]||"EVORIS Executive";
+
+        document.getElementById("person").textContent=
+            "Officially welcoming "+fullName+" to the EVORIS Executive Team.";
+
+        document.getElementById("loading").style.display="none";
+        document.getElementById("content").style.display="block";
+
+    }catch(error){
+        showError(error.message||"An unknown error occurred.");
+    }
+}
+
+document.getElementById("signout").addEventListener("click",async()=>{
+    if(db) await db.auth.signOut();
+    location.href="login.html";
+});
+
+initialize();
+</script>
+</body>
+</html>

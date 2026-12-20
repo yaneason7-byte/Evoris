@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meetings & Minutes | EVORIS</title>
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fa;
+    color: #17243a;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    max-width: 1450px;
+    margin: auto;
+    padding: 32px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+h1 { margin: 0 0 7px; font-size: 29px; }
+.subtitle { color: #748197; margin: 0; }
+
+button, input, select, textarea { font: inherit; }
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.primary { background: #183b68; color: white; }
+.secondary { background: #e8edf5; color: #243b59; }
+.danger { background: #fde9e9; color: #b42318; }
+.small { padding: 7px 10px; font-size: 12px; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat, .panel {
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.stat-label { color: #7b8798; font-size: 13px; }
+.stat-value { font-size: 27px; font-weight: 700; margin-top: 8px; }
+
+.layout {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.panel { margin-bottom: 18px; }
+.panel h2 { font-size: 17px; margin: 0 0 16px; }
+
+.field { margin-bottom: 13px; }
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #66758b;
+    margin-bottom: 6px;
+}
+
+input, select, textarea {
+    width: 100%;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    padding: 11px;
+    background: white;
+    color: #17243a;
+}
+
+textarea { resize: vertical; min-height: 85px; }
+
+.meeting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 700px;
+    overflow-y: auto;
+}
+
+.meeting-item {
+    padding: 14px;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #fff;
+}
+
+.meeting-item:hover, .meeting-item.selected {
+    border-color: #315d91;
+    background: #f1f6fc;
+}
+
+.meeting-item strong { display: block; margin-bottom: 6px; }
+.meeting-meta { color: #78869a; font-size: 12px; }
+
+.status {
+    display: inline-block;
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 20px;
+    background: #edf1f6;
+    color: #526174;
+    margin-top: 8px;
+}
+
+.status.Completed { background: #e5f5eb; color: #207344; }
+.status.Cancelled { background: #fdeaea; color: #a52b2b; }
+
+.tabs {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.tab {
+    background: #edf1f6;
+    color: #42536a;
+}
+
+.tab.active { background: #183b68; color: white; }
+
+.workspace { min-height: 300px; }
+.workspace h2 { margin-bottom: 5px; }
+.muted { color: #7b8798; font-size: 13px; }
+
+.record {
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+    padding: 13px;
+    margin-bottom: 10px;
+    background: #fff;
+}
+
+.record-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.record p { color: #728096; font-size: 13px; margin-bottom: 0; }
+
+.notice {
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.error { background: #fff0f0; color: #a52b2b; }
+.success { background: #eaf7ef; color: #207344; }
+
+.empty {
+    padding: 30px 15px;
+    text-align: center;
+    color: #8994a5;
+    font-size: 13px;
+}
+
+.hidden { display: none !important; }
+
+.inline-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.inline-form .wide { grid-column: 1 / -1; }
+
+@media(max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    main { padding: 18px; }
+}
+
+@media(max-width: 480px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .inline-form { grid-template-columns: 1fr; }
+    .inline-form .wide { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+<main>
+    <div class="header">
+        <div>
+            <h1>Meetings & Minutes</h1>
+            <p class="subtitle">Plan executive meetings, manage attendance and track decisions.</p>
+        </div>
+        <button class="secondary" onclick="loadMeetings()">Refresh</button>
+    </div>
+
+    <div id="errorBox" class="notice error hidden"></div>
+    <div id="successBox" class="notice success hidden"></div>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">Total Meetings</div>
+            <div class="stat-value" id="totalMeetings">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Scheduled</div>
+            <div class="stat-value" id="scheduledMeetings">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="completedMeetings">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Follow-up Actions</div>
+            <div class="stat-value" id="totalActions">0</div>
+        </div>
+    </section>
+
+    <div class="layout">
+        <aside>
+            <section class="panel">
+                <h2>Schedule a Meeting</h2>
+                <form id="meetingForm">
+                    <div class="field">
+                        <label>Meeting Title</label>
+                        <input id="meetingTitle" required placeholder="e.g. Executive Meeting">
+                    </div>
+
+                    <div class="field">
+                        <label>Meeting Type</label>
+                        <select id="meetingType">
+                            <option>General</option>
+                            <option>Executive</option>
+                            <option>Planning</option>
+                            <option>Research</option>
+                            <option>Events</option>
+                            <option>Special</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Date</label>
+                        <input id="meetingDate" type="date" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Start Time</label>
+                        <input id="startTime" type="time" required>
+                    </div>
+
+                    <div class="field">
+                        <label>End Time</label>
+                        <input id="endTime" type="time">
+                    </div>
+
+                    <div class="field">
+                        <label>Location</label>
+                        <input id="meetingLocation" placeholder="Online / Library / Room">
+                    </div>
+
+                    <div class="field">
+                        <label>Description</label>
+                        <textarea id="meetingDescription" placeholder="Meeting purpose and details..."></textarea>
+                    </div>
+
+                    <button class="primary" type="submit" style="width:100%">Create Meeting</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2>Meeting Directory</h2>
+                <div class="field">
+                    <input id="meetingSearch" placeholder="Search meetings..." oninput="renderMeetings()">
+                </div>
+                <div class="field">
+                    <select id="meetingFilter" onchange="renderMeetings()">
+                        <option value="All">All Meetings</option>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div id="meetingList" class="meeting-list">
+                    <div class="empty">Loading meetings...</div>
+                </div>
+            </section>
+        </aside>
+
+        <section class="panel workspace">
+            <div id="emptyWorkspace" class="empty">
+                <h2>No Meeting Selected</h2>
+                Select a meeting from the directory to manage its details.
+            </div>
+
+            <div id="meetingWorkspace" class="hidden">
+                <div class="record-top">
+                    <div>
+                        <h2 id="selectedTitle"></h2>
+                        <p class="muted" id="selectedMeta"></p>
+                    </div>
+                    <div>
+                        <span id="selectedStatus" class="status"></span>
+                    </div>
+                </div>
+
+                <div class="tabs" style="margin-top:20px">
+                    <button class="tab active" data-tab="overview">Overview</button>
+                    <button class="tab" data-tab="agenda">Agenda</button>
+                    <button class="tab" data-tab="attendance">Attendance</button>
+                    <button class="tab" data-tab="minutes">Minutes</button>
+                    <button class="tab" data-tab="actions">Actions</button>
+                </div>
+
+                <div id="tabContent"></div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let isPresident = false;
+let meetings = [];
+let executives = [];
+let selectedMeeting = null;
+let selectedTab = "overview";
+let agendaItems = [];
+let attendanceItems = [];
+let actionItems = [];
+
+const $ = id => document.getElementById(id);
+
+function showError(message) {
+    $("errorBox").textContent = message;
+    $("errorBox").classList.remove("hidden");
+    $("successBox").classList.add("hidden");
+}
+
+function showSuccess(message) {
+    $("successBox").textContent = message;
+    $("successBox").classList.remove("hidden");
+    $("errorBox").classList.add("hidden");
+    setTimeout(() => $("successBox").classList.add("hidden"), 3500);
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatDate(date) {
+    if (!date) return "No date";
+    return new Date(date + "T00:00:00").toLocaleDateString();
+}
+
+function executiveName(userId) {
+    const executive = executives.find(person => person.user_id === userId);
+    return executive?.display_name || executive?.full_name || "Executive";
+}
+
+async function initialize() {
+    try {
+        const { data: sessionData, error: sessionError } = await db.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        currentUser = sessionData.session?.user;
+
+        if (!currentUser) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const { data: access, error: accessError } = await db
+            .from("executive_access")
+            .select("role, is_active")
+            .eq("user_id", currentUser.id)
+            .eq("is_active", true)
+            .maybeSingle();
+
+        if (accessError) throw accessError;
+
+        if (!access) {
+            showError("You do not have active executive access.");
+            return;
+        }
+
+        isPresident = access.role === "president";
+
+        if (isPresident) {
+            const { data, error } = await db.rpc("get_active_executives");
+            if (error) throw error;
+            executives = data || [];
+        } else {
+            executives = [{
+                user_id: currentUser.id,
+                display_name: currentUser.email
+            }];
+        }
+
+        await loadMeetings();
+    } catch (error) {
+        showError(error.message || "Unable to initialize the meetings workspace.");
+    }
+}
+
+async function loadMeetings() {
+    try {
+        const { data, error } = await db
+            .from("meetings")
+            .select("*")
+            .order("meeting_date", { ascending: false });
+
+        if (error) throw error;
+
+        meetings = data || [];
+
+        $("totalMeetings").textContent = meetings.length;
+        $("scheduledMeetings").textContent =
+            meetings.filter(m => m.status === "Scheduled").length;
+        $("completedMeetings").textContent =
+            meetings.filter(m => m.status === "Completed").length;
+
+        const { count, error: countError } = await db
+            .from("actions")
+            .select("*", { count: "exact", head: true });
+
+        if (!countError) $("totalActions").textContent = count || 0;
+
+        renderMeetings();
+
+        if (selectedMeeting) {
+            const refreshed = meetings.find(m => m.id === selectedMeeting.id);
+            if (refreshed) {
+                selectedMeeting = refreshed;
+                await openMeeting(refreshed.id, false);
+            } else {
+                selectedMeeting = null;
+                $("meetingWorkspace").classList.add("hidden");
+                $("emptyWorkspace").classList.remove("hidden");
+            }
+        }
+    } catch (error) {
+        showError("Could not load meetings: " + error.message);
+    }
+}
+
+function renderMeetings() {
+    const search = $("meetingSearch").value.toLowerCase();
+    const filter = $("meetingFilter").value;
+
+    const filtered = meetings.filter(meeting => {
+        const matchesSearch =
+            meeting.title.toLowerCase().includes(search) ||
+            (meeting.meeting_type || "").toLowerCase().includes(search);
+
+        const matchesFilter = filter === "All" || meeting.status === filter;
+        return matchesSearch && matchesFilter;
+    });
+
+    if (!filtered.length) {
+        $("meetingList").innerHTML = '<div class="empty">No meetings found.</div>';
+        return;
+    }
+
+    $("meetingList").innerHTML = filtered.map(meeting => `
+        <div class="meeting-item ${selectedMeeting?.id === meeting.id ? "selected" : ""}"
+             onclick="openMeeting('${meeting.id}')">
+            <strong>${escapeHTML(meeting.title)}</strong>
+            <div class="meeting-meta">
+                ${escapeHTML(formatDate(meeting.meeting_date))}
+                · ${escapeHTML(meeting.start_time || "")}
+            </div>
+            <span class="status ${escapeHTML(meeting.status)}">
+                ${escapeHTML(meeting.status)}
+            </span>
+        </div>
+    `).join("");
+}
+
+$("meetingForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!isPresident) {
+        showError("Only the President can create meetings.");
+        return;
+    }
+
+    try {
+        const payload = {
+            title: $("meetingTitle").value.trim(),
+            meeting_type: $("meetingType").value,
+            meeting_date: $("meetingDate").value,
+            start_time: $("startTime").value,
+            end_time: $("endTime").value || null,
+            location: $("meetingLocation").value.trim() || null,
+            description: $("meetingDescription").value.trim() || null,
+            created_by: currentUser.id
+        };
+
+        const { data, error } = await db
+            .from("meetings")
+            .insert(payload)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        $("meetingForm").reset();
+        showSuccess("Meeting successfully created.");
+        await loadMeetings();
+        await openMeeting(data.id);
+    } catch (error) {
+        showError("Could not create meeting: " + error.message);
+    }
+});
+
+async function openMeeting(id, reload = true) {
+    try {
+        const meeting = meetings.find(item => item.id === id);
+        if (!meeting) return;
+
+        selectedMeeting = meeting;
+        $("emptyWorkspace").classList.add("hidden");
+        $("meetingWorkspace").classList.remove("hidden");
+
+        $("selectedTitle").textContent = meeting.title;
+        $("selectedMeta").textContent =
+            `${meeting.meeting_type || "General"} · ${formatDate(meeting.meeting_date)} · ${meeting.start_time || ""} · ${meeting.location || "No location"}`;
+
+        $("selectedStatus").textContent = meeting.status;
+        $("selectedStatus").className = "status " + meeting.status;
+
+        renderMeetings();
+
+        const [agendaResult, attendanceResult, actionsResult] = await Promise.all([
+            db.from("agenda").select("*").eq("meeting_id", id).order("sort_order"),
+            db.from("attendance").select("*").eq("meeting_id", id),
+            db.from("actions").select("*").eq("meeting_id", id).order("created_at", { ascending: false })
+        ]);
+
+        if (agendaResult.error) throw agendaResult.error;
+        if (attendanceResult.error) throw attendanceResult.error;
+        if (actionsResult.error) throw actionsResult.error;
+
+        agendaItems = agendaResult.data || [];
+        attendanceItems = attendanceResult.data || [];
+        actionItems = actionsResult.data || [];
+
+        renderTab();
+    } catch (error) {
+        showError("Could not open meeting: " + error.message);
+    }
+}
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+        selectedTab = button.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach(item =>
+            item.classList.toggle("active", item.dataset.tab === selectedTab)
+        );
+        renderTab();
+    });
+});
+
+function renderTab() {
+    if (!selectedMeeting) return;
+
+    const meeting = selectedMeeting;
+    const container = $("tabContent");
+
+    if (selectedTab === "overview") {
+        container.innerHTML = `
+            <h2>Meeting Overview</h2>
+            <p>${escapeHTML(meeting.description || "No description provided.")}</p>
+            <div class="record">
+                <strong>Meeting Details</strong>
+                <p>Date: ${escapeHTML(formatDate(meeting.meeting_date))}</p>
+                <p>Time: ${escapeHTML(meeting.start_time || "Not set")} – ${escapeHTML(meeting.end_time || "Not set")}</p>
+                <p>Location: ${escapeHTML(meeting.location || "Not specified")}</p>
+                <p>Type: ${escapeHTML(meeting.meeting_type || "General")}</p>
+            </div>
+            ${isPresident ? `
+                <h3>Meeting Management</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="secondary" onclick="changeMeetingStatus('Completed')">Mark Completed</button>
+                    <button class="secondary" onclick="changeMeetingStatus('Scheduled')">Restore Scheduled</button>
+                    <button class="danger" onclick="changeMeetingStatus('Cancelled')">Cancel Meeting</button>
+                    <button class="danger" onclick="deleteMeeting()">Delete Meeting</button>
+                </div>
+            ` : ""}
+        `;
+    }
+
+    if (selectedTab === "agenda") renderAgenda(container);
+    if (selectedTab === "attendance") renderAttendance(container);
+    if (selectedTab === "minutes") renderMinutes(container);
+    if (selectedTab === "actions") renderActions(container);
+}
+
+function renderAgenda(container) {
+    container.innerHTML = `
+        <h2>Meeting Agenda</h2>
+        <p class="muted">Organize the topics that will be discussed.</p>
+        ${isPresident ? `
+            <form id="agendaForm" class="inline-form">
+                <input id="agendaTitle" class="wide" placeholder="Agenda item title" required>
+                <textarea id="agendaDescription" class="wide" placeholder="Description (optional)"></textarea>
+                <button class="primary wide">Add Agenda Item</button>
+            </form>
+        ` : ""}
+        <div>
+            ${agendaItems.length ? agendaItems.map((item, index) => `
+                <div class="record">
+                    <div class="record-top">
+                        <strong>${index + 1}. ${escapeHTML(item.title)}</strong>
+                        ${isPresident ? `<button class="danger small" onclick="deleteAgenda('${item.id}')">Delete</button>` : ""}
+                    </div>
+                    <p>${escapeHTML(item.description || "No description.")}</p>
+                </div>
+            `).join("") : '<div class="empty">No agenda items yet.</div>'}
+        </div>
+    `;
+
+    const form = $("agendaForm");
+    if (form) {
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            try {
+                const { error } = await db.from("agenda").insert({
+                    meeting_id: selectedMeeting.id,
+                    title: $("agendaTitle").value.trim(),
+                    description: $("agendaDescription").value.trim() || null,
+                    sort_order: agendaItems.length
+                });
+                if (error) throw error;
+                showSuccess("Agenda item added.");
+                await openMeeting(selectedMeeting.id);
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+    }
+}
+
+async function deleteAgenda(id) {
+    if (!confirm("Delete this agenda item?")) return;
+    try {
+        const { error } = await db.from("agenda").delete().eq("id", id);
+        if (error) throw error;
+        showSuccess("Agenda item deleted.");
+        await openMeeting(selectedMeeting.id);
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+function renderAttendance(container) {
+    container.innerHTML = `
+        <h2>Executive Attendance</h2>
+        <p class="muted">Record attendance for this meeting.</p>
+        ${isPresident ? `
+            <form id="attendanceForm" class="inline-form">
+                <select id="attendanceExecutive" required class="wide">
+                    <option value="">Select an executive</option>
+                    ${executives.map(person => `
+                        <option value="${escapeHTML(person.user_id)}">
+                            ${escapeHTML(person.display_name || person.full_name || person.user_id)}
+                        </option>
+                    `).join("")}
+                </select>
+                <button class="primary wide">Add to Attendance</button>
+            </form>
+        ` : ""}
+        ${attendanceItems.length ? attendanceItems.map(item => `
+            <div class="record">
+                <div class="record-top">
+                    <strong>${escapeHTML(executiveName(item.executive_user_id))}</strong>
+                    <select onchange="updateAttendance('${item.id}', this.value)"
+                        ${!isPresident && item.executive_user_id !== currentUser.id ? "disabled" : ""}>
+                        ${["Pending", "Present", "Absent", "Excused"].map(status => `
+                            <option value="${status}" ${item.attendance_status === status ? "selected" : ""}>
+                                ${status}
+                            </option>
+                        `).join("")}
+                    </select>
+                </div>
+            </div>
+        `).join("") : '<div class="empty">No attendance records yet.</div>'}
+    `;
+
+    const form = $("attendanceForm");
+    if (form) {
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const userId = $("attendanceExecutive").value;
+            if (!userId) return;
+
+            try {
+                const { error } = await db.from("attendance").upsert({
+                    meeting_id: selectedMeeting.id,
+                    executive_user_id: userId,
+                    attendance_status: "Pending"
+                }, { onConflict: "meeting_id,executive_user_id" });
+
+                if (error) throw error;
+                showSuccess("Executive added to attendance.");
+                await openMeeting(selectedMeeting.id);
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+    }
+}
+
+async function updateAttendance(id, status) {
+    try {
+        const { error } = await db.from("attendance")
+            .update({ attendance_status: status })
+            .eq("id", id);
+        if (error) throw error;
+        showSuccess("Attendance updated.");
+        await openMeeting(selectedMeeting.id);
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+function renderMinutes(container) {
+    container.innerHTML = `
+        <h2>Meeting Minutes & Decisions</h2>
+        <p class="muted">Record the discussion, outcomes and official decisions.</p>
+        <div class="field">
+            <label>Meeting Minutes</label>
+            <textarea id="minutesText" rows="9"
+                ${isPresident ? "" : "disabled"}
+                placeholder="Record the key points discussed...">${escapeHTML(selectedMeeting.minutes || "")}</textarea>
+        </div>
+        <div class="field">
+            <label>Decisions</label>
+            <textarea id="decisionsText" rows="6"
+                ${isPresident ? "" : "disabled"}
+                placeholder="Record decisions made during the meeting...">${escapeHTML(selectedMeeting.decisions || "")}</textarea>
+        </div>
+        ${isPresident ? '<button class="primary" onclick="saveMinutes()">Save Minutes & Decisions</button>' : ""}
+    `;
+}
+
+async function saveMinutes() {
+    try {
+        const { error } = await db.from("meetings").update({
+            minutes: $("minutesText").value,
+            decisions: $("decisionsText").value,
+            updated_at: new Date().toISOString()
+        }).eq("id", selectedMeeting.id);
+
+        if (error) throw error;
+        showSuccess("Minutes and decisions saved.");
+        await loadMeetings();
+    } catch (error) {
+        showError("Could not save minutes: " + error.message);
+    }
+}
+
+function renderActions(container) {
+    container.innerHTML = `
+        <h2>Follow-up Actions</h2>
+        <p class="muted">Track responsibilities arising from this meeting.</p>
+
+        ${isPresident ? `
+            <form id="actionForm" class="inline-form">
+                <input id="actionTitle" class="wide" placeholder="Action title" required>
+                <textarea id="actionDescription" class="wide" placeholder="Action details..."></textarea>
+                <select id="actionAssignee" required>
+                    <option value="">Assign to executive</option>
+                    ${executives.map(person => `
+                        <option value="${escapeHTML(person.user_id)}">
+                            ${escapeHTML(person.display_name || person.full_name || person.user_id)}
+                        </option>
+                    `).join("")}
+                </select>
+                <input id="actionDueDate" type="date">
+                <button class="primary wide">Create Action</button>
+            </form>
+        ` : ""}
+
+        ${actionItems.length ? actionItems.map(item => `
+            <div class="record">
+                <div class="record-top">
+                    <strong>${escapeHTML(item.title)}</strong>
+                    <select onchange="updateAction('${item.id}', this.value)"
+                        ${!isPresident && item.assigned_to !== currentUser.id ? "disabled" : ""}>
+                        ${["Pending", "In Progress", "Completed"].map(status => `
+                            <option value="${status}" ${item.status === status ? "selected" : ""}>
+                                ${status}
+                            </option>
+                        `).join("")}
+                    </select>
+                </div>
+                <p>${escapeHTML(item.description || "No description.")}</p>
+                <p>Assigned to: ${escapeHTML(item.assigned_to ? executiveName(item.assigned_to) : "Unassigned")}</p>
+                <p>Due: ${escapeHTML(formatDate(item.due_date))}</p>
+                ${isPresident ? `<button class="danger small" style="margin-top:10px" onclick="deleteAction('${item.id}')">Delete Action</button>` : ""}
+            </div>
+        `).join("") : '<div class="empty">No follow-up actions yet.</div>'}
+    `;
+
+    const form = $("actionForm");
+    if (form) {
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            try {
+                const { error } = await db.from("actions").insert({
+                    meeting_id: selectedMeeting.id,
+                    title: $("actionTitle").value.trim(),
+                    description: $("actionDescription").value.trim() || null,
+                    assigned_to: $("actionAssignee").value,
+                    due_date: $("actionDueDate").value || null,
+                    created_by: currentUser.id
+                });
+
+                if (error) throw error;
+                showSuccess("Follow-up action created.");
+                await openMeeting(selectedMeeting.id);
+                await loadMeetings();
+            } catch (error) {
+                showError("Could not create action: " + error.message);
+            }
+        });
+    }
+}
+
+async function updateAction(id, status) {
+    try {
+        const { error } = await db.from("actions")
+            .update({ status, updated_at: new Date().toISOString() })
+            .eq("id", id);
+
+        if (error) throw error;
+        showSuccess("Action status updated.");
+        await openMeeting(selectedMeeting.id);
+        await loadMeetings();
+    } catch (error) {
+        showError("Could not update action: " + error.message);
+    }
+}
+
+async function deleteAction(id) {
+    if (!confirm("Delete this follow-up action?")) return;
+    try {
+        const { error } = await db.from("actions").delete().eq("id", id);
+        if (error) throw error;
+        showSuccess("Action deleted.");
+        await openMeeting(selectedMeeting.id);
+        await loadMeetings();
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function changeMeetingStatus(status) {
+    if (!isPresident) return;
+
+    try {
+        const { error } = await db.from("meetings")
+            .update({ status, updated_at: new Date().toISOString() })
+            .eq("id", selectedMeeting.id);
+
+        if (error) throw error;
+        showSuccess("Meeting status updated.");
+        await loadMeetings();
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function deleteMeeting() {
+    if (!isPresident) return;
+    if (!confirm("Permanently delete this meeting and its related agenda, attendance and actions?")) return;
+
+    try {
+        const { error } = await db.from("meetings")
+            .delete()
+            .eq("id", selectedMeeting.id);
+
+        if (error) throw error;
+
+        selectedMeeting = null;
+        $("meetingWorkspace").classList.add("hidden");
+        $("emptyWorkspace").classList.remove("hidden");
+        showSuccess("Meeting deleted.");
+        await loadMeetings();
+    } catch (error) {
+        showError("Could not delete meeting: " + error.message);
+    }
+}
+
+initialize();
+</script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>President's Office | EVORIS</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            color: #183451;
+        }
+
+        .office-layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 255px;
+            min-height: 100vh;
+            background: #102b4e;
+            color: white;
+            padding: 30px 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            font-size: 25px;
+            font-weight: 750;
+            letter-spacing: 1px;
+            padding: 0 12px;
+        }
+
+        .sidebar-subtitle {
+            color: #b9c9da;
+            font-size: 11px;
+            letter-spacing: 1.4px;
+            padding: 8px 12px 30px;
+        }
+
+        .sidebar-label {
+            color: #9eb2c9;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #e2eaf3;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin: 4px 0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #25466a;
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: 45px;
+            padding: 15px 12px;
+            border-top: 1px solid #36516e;
+            color: #b9c9da;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px clamp(20px, 3vw, 45px);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e0e5eb;
+        }
+
+        .topbar-label {
+            color: #8b7447;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .topbar h1 {
+            color: #102b4e;
+            font-size: 27px;
+            margin: 7px 0 0;
+        }
+
+        .signout-button {
+            background: white;
+            border: 1px solid #d8e0e8;
+            border-radius: 6px;
+            padding: 11px 17px;
+            color: #183451;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .signout-button:hover {
+            background: #edf2f7;
+        }
+
+        .welcome-section {
+            margin: 35px 0;
+        }
+
+        .welcome-section h2 {
+            font-size: 29px;
+            color: #102b4e;
+            margin-bottom: 9px;
+        }
+
+        .welcome-section p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+            width: 100%;
+        }
+
+        .overview-card {
+            background: white;
+            border: 1px solid #e1e7ee;
+            border-radius: 9px;
+            padding: 23px;
+            min-width: 0;
+        }
+
+        .card-label {
+            color: #758397;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .overview-card h3 {
+            font-size: 22px;
+            color: #102b4e;
+            margin: 0;
+        }
+
+        .overview-card p {
+            color: #8b7447;
+            font-size: 12px;
+            margin: 9px 0 0;
+        }
+
+        .section-title {
+            color: #102b4e;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            width: 100%;
+        }
+
+        .workspace-card {
+            display: block;
+            background: white;
+            border: 1px solid #e1e7ee;
+            border-radius: 9px;
+            padding: 25px;
+            text-decoration: none;
+            transition: 0.2s;
+            min-width: 0;
+        }
+
+        .workspace-card:hover {
+            border-color: #9bb4d2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(16,43,78,.05);
+        }
+
+        .workspace-card .icon {
+            color: #9a7b43;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .workspace-card h3 {
+            color: #102b4e;
+            font-size: 17px;
+            margin: 0 0 10px;
+        }
+
+        .workspace-card p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .coming-soon {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 10px;
+            letter-spacing: .8px;
+            font-weight: 700;
+            color: #8b7447;
+        }
+
+        .footer-note {
+            color: #8793a2;
+            font-size: 12px;
+            margin-top: 40px;
+            border-top: 1px solid #e0e5eb;
+            padding-top: 20px;
+        }
+
+        #accessMessage {
+            padding: 25px;
+            background: white;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 650px) {
+            .office-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .sidebar-subtitle,
+            .sidebar-label,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                margin-top: 15px;
+            }
+
+            .sidebar a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .main-content {
+                padding: 25px 18px;
+            }
+
+            .welcome-section h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="office-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">EVORIS</div>
+        <div class="sidebar-subtitle">EXECUTIVE PORTAL</div>
+
+        <div class="sidebar-label">PRESIDENT'S OFFICE</div>
+        <nav>
+            <a href="president.html" class="active">Overview</a>
+            <a href="executives.html">Executive Team</a>
+            <a href="dashboard.html">Main Dashboard</a>
+        </nav>
+
+        <div class="sidebar-label">MANAGEMENT</div>
+        <nav>
+            <a href="#organization">Organization Overview</a>
+            <a href="#oversight">Executive Oversight</a>
+            <a href="#planning">Strategic Planning</a>
+            <a href="#announcements">Announcements</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            EVORIS Science & Innovation Society<br>
+            President's Office
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="topbar-label">EXECUTIVE MANAGEMENT</div>
+                <h1>President's Office</h1>
+            </div>
+
+            <button class="signout-button" id="signOut">
+                Sign Out
+            </button>
+        </header>
+
+        <section class="welcome-section">
+            <h2>Welcome back, President.</h2>
+            <p id="userEmail">Verifying your account...</p>
+        </section>
+
+        <div id="accessMessage">
+            Checking presidential authorization...
+        </div>
+
+        <div id="presidentContent" hidden>
+
+            <section id="organization">
+                <h2 class="section-title">Organizational Overview</h2>
+
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="card-label">Executive Positions</div>
+                        <h3>6</h3>
+                        <p>Founding leadership structure</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-label">Programs</div>
+                        <h3>In Development</h3>
+                        <p>Program tracking not yet connected</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-label">Organization</div>
+                        <h3>EVORIS</h3>
+                        <p>Calgary, Alberta</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="oversight">
+                <h2 class="section-title">Presidential Management</h2>
+
+                <div class="workspace-grid">
+
+                    <a href="executives.html" class="workspace-card">
+                        <div class="icon">♙</div>
+                        <h3>Executive Team</h3>
+                        <p>
+                            Review executive positions, leadership
+                            structure and team members.
+                        </p>
+                        <span class="coming-soon">
+                            OPEN EXECUTIVE DIRECTORY →
+                        </span>
+                    </a>
+
+                    <a href="dashboard.html" class="workspace-card">
+                        <div class="icon">▦</div>
+                        <h3>Organizational Dashboard</h3>
+                        <p>
+                            Return to the main portal and access
+                            organizational sections.
+                        </p>
+                        <span class="coming-soon">
+                            MAIN DASHBOARD →
+                        </span>
+                    </a>
+
+                    <!-- NEW ACTIVITY LOG CARD -->
+                    <a href="activity-log.html" class="workspace-card">
+                        <div class="icon">▤</div>
+                        <h3>Executive Activity Log</h3>
+                        <p>
+                            Review recorded administrative activity,
+                            application decisions and changes made
+                            within the executive system.
+                        </p>
+                        <span class="coming-soon">
+                            OPEN ACTIVITY LOG →
+                        </span>
+                    </a>
+
+                </div>
+            </section>
+
+            <section id="planning" style="margin-top: 35px;">
+                <h2 class="section-title">
+                    Strategic & Organizational Planning
+                </h2>
+
+                <div class="workspace-grid">
+                    <div class="workspace-card">
+                        <div class="icon">◇</div>
+                        <h3>Strategic Planning</h3>
+                        <p>
+                            Establish organizational goals,
+                            priorities and long-term initiatives.
+                        </p>
+                        <span class="coming-soon">
+                            DEVELOPMENT PLANNED
+                        </span>
+                    </div>
+
+                    <div class="workspace-card">
+                        <div class="icon">☷</div>
+                        <h3>Task Oversight</h3>
+                        <p>
+                            Monitor executive responsibilities,
+                            assignments and organizational progress.
+                        </p>
+                        <span class="coming-soon">
+                            DEVELOPMENT PLANNED
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="announcements" style="margin-top: 35px;">
+                <h2 class="section-title">
+                    Presidential Announcements
+                </h2>
+
+                <div class="workspace-card">
+                    <h3>Announcement Centre</h3>
+                    <p>
+                        A central space for presidential updates,
+                        executive communications and important
+                        organizational announcements.
+                    </p>
+                    <span class="coming-soon">
+                        DEVELOPMENT PLANNED
+                    </span>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="footer-note">
+            EVORIS Science & Innovation Society · President's Office
+        </div>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+    "https://jcxtsayarudteclosyio.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function verifyPresident() {
+    const accessMessage =
+        document.getElementById("accessMessage");
+
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    const user = sessionData.session.user;
+
+    const { data: executive, error: accessError } =
+        await supabaseClient
+            .from("executive_access")
+            .select("role, is_active")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+    if (accessError) {
+        accessMessage.textContent =
+            "Unable to verify presidential access.";
+        console.error(accessError);
+        return;
+    }
+
+    if (
+        !executive ||
+        !executive.is_active ||
+        executive.role !== "president"
+    ) {
+        accessMessage.textContent =
+            "Access denied. This office is restricted to the Founder & President.";
+        return;
+    }
+
+    document.getElementById("userEmail").textContent =
+        user.email;
+
+    accessMessage.hidden = true;
+
+    document.getElementById("presidentContent").hidden =
+        false;
+}
+
+document.getElementById("signOut")
+    .addEventListener("click", async () => {
+        await supabaseClient.auth.signOut();
+        window.location.replace("login.html");
+    });
+
+verifyPresident();
+</script>
+
+</body>
+</html>

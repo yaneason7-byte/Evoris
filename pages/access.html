@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admissions Centre | EVORIS</title>
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#17243a;font-family:Arial,sans-serif}
+.main{max-width:1250px;margin:auto;padding:38px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.eyebrow{color:#a27b35;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-size:36px;margin:9px 0}
+.subtitle{color:#69778b;line-height:1.6}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+.primary{background:#172c4d;color:white}
+.gold{background:#b18a48;color:white}
+.danger{background:#a83d48;color:white}
+.light{background:#e9edf4;color:#24354e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0}
+.stat,.panel{background:white;border:1px solid #e5e9ef;border-radius:13px;padding:21px}
+.stat small{color:#718096;font-weight:700}
+.stat strong{display:block;font-size:30px;margin-top:9px}
+.panel{padding:0;overflow:hidden}
+.panelhead{padding:21px;border-bottom:1px solid #e9edf2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{border:1px solid #dce2eb;background:white;padding:8px 12px;border-radius:20px;cursor:pointer}
+.filter.active{background:#172c4d;color:white;border-color:#172c4d}
+.search{padding:10px 12px;border:1px solid #dce2eb;border-radius:8px;min-width:220px}
+.application{padding:20px 22px;border-bottom:1px solid #edf0f4;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.application:last-child{border-bottom:0}
+.person{font-weight:800;font-size:16px}
+.meta{color:#778398;font-size:13px;margin-top:6px;line-height:1.6}
+.pill{display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.pending{background:#fff2d8;color:#966316}
+.approved{background:#e2f5eb;color:#237449}
+.rejected{background:#fbe8e9;color:#a33b43}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty,.loading{padding:35px;text-align:center;color:#7b8798}
+.notice{padding:13px 16px;background:#edf3fb;border-radius:9px;color:#405674;margin:20px 0;font-size:14px;line-height:1.5}
+.modal{position:fixed;inset:0;background:#101d30aa;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.show{display:flex}
+.dialog{background:white;border-radius:15px;padding:25px;width:100%;max-width:500px}
+.dialog textarea{width:100%;min-height:110px;padding:12px;border:1px solid #dce2eb;border-radius:8px;margin:12px 0;font:inherit;resize:vertical}
+.dialogbuttons{display:flex;justify-content:flex-end;gap:9px}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.main{padding:25px 15px}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<main class="main">
+    <div class="top">
+        <div>
+            <div class="eyebrow">EVORIS · Executive Administration</div>
+            <h1>Admissions Centre</h1>
+            <div class="subtitle">Review executive applications and issue official appointment decisions.</div>
+        </div>
+        <button class="btn light" onclick="location.href='dashboard.html'">← Dashboard</button>
+    </div>
+
+    <div class="notice">
+        Each decision becomes part of the applicant's EVORIS record. Accepted executives receive an official appointment letter. Rejected applicants receive a respectful decision notice.
+    </div>
+
+    <section class="stats">
+        <div class="stat"><small>AWAITING DECISION</small><strong id="pendingCount">—</strong></div>
+        <div class="stat"><small>ACCEPTED</small><strong id="approvedCount">—</strong></div>
+        <div class="stat"><small>NOT ACCEPTED</small><strong id="rejectedCount">—</strong></div>
+    </section>
+
+    <section class="panel">
+        <div class="panelhead">
+            <div class="filters">
+                <button class="filter active" data-filter="all">All</button>
+                <button class="filter" data-filter="pending">Pending</button>
+                <button class="filter" data-filter="approved">Accepted</button>
+                <button class="filter" data-filter="rejected">Rejected</button>
+            </div>
+            <input class="search" id="search" placeholder="Search email or position...">
+        </div>
+        <div id="applications">
+            <div class="loading">Loading executive applications...</div>
+        </div>
+    </section>
+</main>
+
+<div class="modal" id="decisionModal">
+    <div class="dialog">
+        <div class="eyebrow">Official decision</div>
+        <h2 id="modalTitle">Review application</h2>
+        <p id="modalDescription" class="subtitle"></p>
+        <label for="message"><strong>Personal message (optional)</strong></label>
+        <textarea id="message" placeholder="Write a personalized message for the applicant..."></textarea>
+        <div class="dialogbuttons">
+            <button class="btn light" onclick="closeModal()">Cancel</button>
+            <button class="btn primary" id="confirmDecision">Confirm decision</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://jcxtsayarudteclosyio.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QxEmNIiZU_BbeEygHMRuYQ_LJh6eVGn";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let records = [];
+let selectedFilter = "all";
+let selectedRecord = null;
+let selectedDecision = null;
+
+const roleNames = {
+    president:"President",
+    coo:"Chief Operating Officer",
+    stem_research:"Director of STEM & Research",
+    communications:"Director of Communications",
+    cfo:"Chief Financial Officer",
+    programs_events:"Director of Programs & Events"
+};
+
+function roleName(role){
+    return roleNames[role] || (role || "Executive").replaceAll("_"," ");
+}
+
+function statusName(status){
+    if(status==="approved") return "Accepted";
+    if(status==="rejected") return "Rejected";
+    return "Pending";
+}
+
+function dateName(value){
+    if(!value) return "Not available";
+    return new Date(value).toLocaleDateString(undefined,{
+        year:"numeric",month:"long",day:"numeric"
+    });
+}
+
+async function initialize(){
+    const {data:{session},error} = await db.auth.getSession();
+    if(error || !session){
+        location.href="login.html";
+        return;
+    }
+
+    const {data:isPresident,error:presidentError} =
+        await db.rpc("evoris_is_active_president");
+
+    if(presidentError || !isPresident){
+        document.getElementById("applications").innerHTML =
+            '<div class="empty">Access denied. This centre is reserved for the EVORIS President.</div>';
+        return;
+    }
+
+    await loadApplications();
+}
+
+async function loadApplications(){
+    const container=document.getElementById("applications");
+    container.innerHTML='<div class="loading">Loading applications...</div>';
+
+    const {data,error}=await db.rpc("evoris_admin_list_executive_access");
+
+    if(error){
+        container.innerHTML='<div class="empty">Could not load applications: '+escapeHTML(error.message)+'</div>';
+        return;
+    }
+
+    records=Array.isArray(data)?data:[];
+    updateStats();
+    renderApplications();
+}
+
+function updateStats(){
+    document.getElementById("pendingCount").textContent=
+        records.filter(x=>x.application_status==="pending").length;
+    document.getElementById("approvedCount").textContent=
+        records.filter(x=>x.application_status==="approved").length;
+    document.getElementById("rejectedCount").textContent=
+        records.filter(x=>x.application_status==="rejected").length;
+}
+
+function renderApplications(){
+    const container=document.getElementById("applications");
+    const term=document.getElementById("search").value.toLowerCase();
+
+    const filtered=records.filter(r=>{
+        const status=r.application_status || (r.is_active?"approved":"pending");
+        const matchesFilter=selectedFilter==="all" || status===selectedFilter;
+        const matchesSearch=(r.email||"").toLowerCase().includes(term) ||
+            roleName(r.role).toLowerCase().includes(term);
+        return matchesFilter && matchesSearch;
+    });
+
+    if(!filtered.length){
+        container.innerHTML='<div class="empty">No applications found.</div>';
+        return;
+    }
+
+    container.innerHTML=filtered.map(r=>{
+        const status=r.application_status || (r.is_active?"approved":"pending");
+        const controls=status==="pending"
+            ? `<div class="actions">
+                <button class="btn gold" onclick="openDecision('${r.id}','approve')">Accept</button>
+                <button class="btn danger" onclick="openDecision('${r.id}','reject')">Reject</button>
+               </div>`
+            : `<div class="meta">Decision issued ${dateName(r.reviewed_at)}</div>`;
+
+        return `<article class="application">
+            <div>
+                <div class="person">${escapeHTML(r.email||"Unknown applicant")}</div>
+                <div class="meta">
+                    ${escapeHTML(roleName(r.role))}<br>
+                    Registered ${dateName(r.created_at)}
+                    ${r.decision_message?'<br>Message: '+escapeHTML(r.decision_message):''}
+                </div>
+                <div style="margin-top:10px">
+                    <span class="pill ${status}">${statusName(status)}</span>
+                </div>
+            </div>
+            ${controls}
+        </article>`;
+    }).join("");
+}
+
+function escapeHTML(value){
+    return String(value??"").replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+}
+
+function openDecision(id,decision){
+    selectedRecord=records.find(r=>r.id===id);
+    selectedDecision=decision;
+    if(!selectedRecord) return;
+
+    document.getElementById("modalTitle").textContent=
+        decision==="approve"?"Accept executive application":"Reject executive application";
+    document.getElementById("modalDescription").textContent=
+        `${selectedRecord.email} · ${roleName(selectedRecord.role)}`;
+    document.getElementById("message").value="";
+    document.getElementById("confirmDecision").textContent=
+        decision==="approve"?"Issue acceptance":"Issue rejection";
+    document.getElementById("confirmDecision").className=
+        "btn "+(decision==="approve"?"gold":"danger");
+    document.getElementById("decisionModal").classList.add("show");
+}
+
+function closeModal(){
+    document.getElementById("decisionModal").classList.remove("show");
+}
+
+document.getElementById("confirmDecision").addEventListener("click",async()=>{
+    if(!selectedRecord || !selectedDecision) return;
+
+    const button=document.getElementById("confirmDecision");
+    button.disabled=true;
+    button.textContent="Processing...";
+
+    const {data,error}=await db.rpc("evoris_admin_review_executive_access",{
+        p_id:selectedRecord.id,
+        p_decision:selectedDecision,
+        p_message:document.getElementById("message").value.trim()||null
+    });
+
+    button.disabled=false;
+    button.textContent=selectedDecision==="approve"?"Issue acceptance":"Issue rejection";
+
+    if(error){
+        alert("Decision could not be saved: "+error.message);
+        return;
+    }
+
+    closeModal();
+    selectedRecord=null;
+    selectedDecision=null;
+    await loadApplications();
+    alert("Decision successfully recorded.");
+});
+
+document.querySelectorAll(".filter").forEach(button=>{
+    button.addEventListener("click",()=>{
+        document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+        button.classList.add("active");
+        selectedFilter=button.dataset.filter;
+        renderApplications();
+    });
+});
+
+document.getElementById("search").addEventListener("input",renderApplications);
+
+initialize();
+</script>
+</body>
+</html>
