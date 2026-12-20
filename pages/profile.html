@@ -10,6 +10,12 @@
 <style>
 * { box-sizing: border-box; }
 
+:root {
+    --accent: #3985e8;
+    --accent-dark: #286ac4;
+    --accent-soft: #edf4ff;
+}
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -47,9 +53,7 @@ body {
     padding: 0 20px;
 }
 
-.heading {
-    margin-bottom: 25px;
-}
+.heading { margin-bottom: 25px; }
 
 .heading h1 {
     margin: 0 0 8px;
@@ -68,6 +72,7 @@ body {
     border-radius: 16px;
     box-shadow: 0 5px 25px rgba(20,35,60,.06);
     border: 1px solid #e8edf4;
+    margin-bottom: 22px;
 }
 
 .account {
@@ -80,9 +85,7 @@ body {
     overflow-wrap: anywhere;
 }
 
-.account strong {
-    color: #17243a;
-}
+.account strong { color: #17243a; }
 
 label {
     display: block;
@@ -103,8 +106,8 @@ input, textarea {
 }
 
 input:focus, textarea:focus {
-    border-color: #3769d5;
-    box-shadow: 0 0 0 3px rgba(55,105,213,.1);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 textarea {
@@ -117,6 +120,7 @@ textarea {
     font-size: 12px;
     color: #78859a;
     margin-top: 7px;
+    line-height: 1.5;
 }
 
 button {
@@ -124,16 +128,14 @@ button {
     padding: 13px 22px;
     border: none;
     border-radius: 9px;
-    background: #2458c6;
+    background: var(--accent);
     color: white;
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
 }
 
-button:hover {
-    background: #1947a8;
-}
+button:hover { background: var(--accent-dark); }
 
 button:disabled {
     opacity: .6;
@@ -167,6 +169,69 @@ button:disabled {
     color: #2451a0;
 }
 
+.theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.theme-option {
+    border: 2px solid #e5eaf1;
+    background: white;
+    color: #26354b;
+    padding: 13px 8px;
+    margin: 0;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+}
+
+.theme-option:hover {
+    background: #f8faff;
+}
+
+.theme-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: block;
+}
+
+.theme-option span:last-child {
+    font-size: 13px;
+}
+
+.preview {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.preview h3 {
+    margin: 0 0 7px;
+    color: var(--accent-dark);
+}
+
+.preview p {
+    margin: 0;
+    font-size: 13px;
+    color: #53627a;
+}
+
+.theme-save {
+    background: var(--accent);
+}
+
 @media(max-width:600px) {
     .container { margin-top: 25px; }
     .card { padding: 21px; }
@@ -186,7 +251,7 @@ button:disabled {
 
     <div class="heading">
         <h1>My Executive Profile</h1>
-        <p>Manage the information displayed on your EVORIS executive profile.</p>
+        <p>Manage your personal information and customize your EVORIS experience.</p>
     </div>
 
     <section class="card">
@@ -198,30 +263,43 @@ button:disabled {
         <form id="profileForm">
 
             <label for="fullName">Full Name</label>
-            <input
-                type="text"
-                id="fullName"
-                maxlength="100"
-                placeholder="Enter your full name"
-                required
-            >
+            <input type="text" id="fullName" maxlength="100"
+                placeholder="Enter your full name" required>
 
             <label for="bio">Executive Biography</label>
-            <textarea
-                id="bio"
-                maxlength="1000"
-                placeholder="Introduce yourself, your role, interests, and goals within EVORIS..."
-            ></textarea>
+            <textarea id="bio" maxlength="1000"
+                placeholder="Introduce yourself, your role, interests, and goals within EVORIS..."></textarea>
 
             <div class="hint">
                 Maximum 1,000 characters. Keep your biography appropriate for an organizational directory.
             </div>
 
             <button type="submit" id="saveButton">Save Profile</button>
-
             <div id="message" role="status" aria-live="polite"></div>
 
         </form>
+    </section>
+
+    <section class="card">
+
+        <h2 style="margin-top:0;">Appearance & Personalization</h2>
+        <p style="color:#68758a;line-height:1.6;">
+            Choose your favourite accent colour. Your selection will be saved to your executive account.
+        </p>
+
+        <div class="theme-grid" id="themeGrid"></div>
+
+        <div class="preview">
+            <h3>EVORIS Preview</h3>
+            <p>This is how your personalized accent colour will appear.</p>
+        </div>
+
+        <button class="theme-save" id="saveThemeButton" type="button">
+            Save Appearance
+        </button>
+
+        <div id="themeMessage" role="status" aria-live="polite"></div>
+
     </section>
 
 </main>
@@ -238,13 +316,81 @@ const bioInput = document.getElementById("bio");
 const accountEmail = document.getElementById("accountEmail");
 const saveButton = document.getElementById("saveButton");
 const message = document.getElementById("message");
+const themeGrid = document.getElementById("themeGrid");
+const themeMessage = document.getElementById("themeMessage");
+const saveThemeButton = document.getElementById("saveThemeButton");
+
+const themes = [
+    { name: "Blue", color: "#3985e8" },
+    { name: "Purple", color: "#9565df" },
+    { name: "Pink", color: "#e66caa" },
+    { name: "Red", color: "#e45b5b" },
+    { name: "Green", color: "#43a77b" },
+    { name: "Orange", color: "#e99a49" },
+    { name: "Teal", color: "#36a9a1" },
+    { name: "Gold", color: "#d4a52e" },
+    { name: "Indigo", color: "#5968d9" },
+    { name: "Dark", color: "#526174" }
+];
 
 let currentUser = null;
 let profileExists = false;
+let selectedTheme = "#3985e8";
 
 function showMessage(text, type) {
     message.textContent = text;
     message.className = type;
+}
+
+function showThemeMessage(text, type) {
+    themeMessage.textContent = text;
+    themeMessage.className = type;
+}
+
+function applyTheme(color) {
+    const dark = color === "#526174";
+
+    document.documentElement.style.setProperty("--accent", color);
+    document.documentElement.style.setProperty(
+        "--accent-dark",
+        dark ? "#344153" : color
+    );
+
+    document.documentElement.style.setProperty(
+        "--accent-soft",
+        color + "18"
+    );
+}
+
+function renderThemes() {
+    themeGrid.innerHTML = "";
+
+    themes.forEach(theme => {
+        const button = document.createElement("button");
+        button.type = "button";
+
+        const selected = selectedTheme === theme.color;
+
+        button.className =
+            "theme-option" + (selected ? " selected" : "");
+
+        button.innerHTML = `
+            <span class="swatch" style="background:${theme.color}"></span>
+            <span>${theme.name}${selected ? " ✓" : ""}</span>
+        `;
+
+        button.addEventListener("click", () => {
+            selectedTheme = theme.color;
+            applyTheme(selectedTheme);
+            renderThemes();
+            showThemeMessage(
+                "Preview updated. Save Appearance to keep this colour.",
+                "info"
+            );
+        });
+
+        themeGrid.appendChild(button);
+    });
 }
 
 async function initializeProfile() {
@@ -262,7 +408,8 @@ async function initializeProfile() {
         }
 
         currentUser = session.user;
-        accountEmail.textContent = currentUser.email || "Signed-in account";
+        accountEmail.textContent =
+            currentUser.email || "Signed-in account";
 
         const { data: active, error: accessError } =
             await db.rpc("evoris_is_active_executive");
@@ -270,14 +417,14 @@ async function initializeProfile() {
         if (accessError) throw accessError;
 
         if (active !== true) {
-            document.querySelector(".card").textContent =
+            document.querySelector(".container").textContent =
                 "Access denied. Only approved active executives can manage profiles.";
             return;
         }
 
         const { data: profile, error: profileError } = await db
             .from("executive_profiles")
-            .select("full_name, bio")
+            .select("full_name, bio, theme_color")
             .eq("user_id", currentUser.id)
             .maybeSingle();
 
@@ -287,7 +434,14 @@ async function initializeProfile() {
             profileExists = true;
             fullNameInput.value = profile.full_name || "";
             bioInput.value = profile.bio || "";
+
+            if (profile.theme_color) {
+                selectedTheme = profile.theme_color;
+            }
         }
+
+        applyTheme(selectedTheme);
+        renderThemes();
 
         showMessage(
             profileExists
@@ -298,7 +452,10 @@ async function initializeProfile() {
 
     } catch (error) {
         console.error(error);
-        showMessage("Could not load your profile: " + error.message, "error");
+        showMessage(
+            "Could not load your profile: " + error.message,
+            "error"
+        );
     }
 }
 
@@ -323,6 +480,7 @@ form.addEventListener("submit", async function(event) {
             user_id: currentUser.id,
             full_name: fullName,
             bio: bio,
+            theme_color: selectedTheme,
             updated_at: new Date().toISOString()
         };
 
@@ -331,11 +489,7 @@ form.addEventListener("submit", async function(event) {
         if (profileExists) {
             result = await db
                 .from("executive_profiles")
-                .update({
-                    full_name: fullName,
-                    bio: bio,
-                    updated_at: profileData.updated_at
-                })
+                .update(profileData)
                 .eq("user_id", currentUser.id);
         } else {
             result = await db
@@ -350,10 +504,47 @@ form.addEventListener("submit", async function(event) {
 
     } catch (error) {
         console.error(error);
-        showMessage("Could not save your profile: " + error.message, "error");
+        showMessage(
+            "Could not save your profile: " + error.message,
+            "error"
+        );
     } finally {
         saveButton.disabled = false;
         saveButton.textContent = "Save Profile";
+    }
+});
+
+saveThemeButton.addEventListener("click", async function() {
+    if (!currentUser) return;
+
+    saveThemeButton.disabled = true;
+    saveThemeButton.textContent = "Saving...";
+
+    try {
+        const result = await db
+            .from("executive_profiles")
+            .update({
+                theme_color: selectedTheme,
+                updated_at: new Date().toISOString()
+            })
+            .eq("user_id", currentUser.id);
+
+        if (result.error) throw result.error;
+
+        showThemeMessage(
+            "Your appearance preference has been saved!",
+            "success"
+        );
+
+    } catch (error) {
+        console.error(error);
+        showThemeMessage(
+            "Could not save appearance: " + error.message,
+            "error"
+        );
+    } finally {
+        saveThemeButton.disabled = false;
+        saveThemeButton.textContent = "Save Appearance";
     }
 });
 
